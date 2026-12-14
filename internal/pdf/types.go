@@ -54,14 +54,21 @@ type Rect struct {
 
 // Image é uma imagem posicionada em uma página.
 type Image struct {
-	Name        string
-	X, Y        float64
-	Width       float64
-	Height      float64
-	PixelWidth  int
-	PixelHeight int
-	Filter      string
-	Data        []byte
+	Name             string
+	X, Y             float64
+	Width            float64
+	Height           float64
+	PixelWidth       int
+	PixelHeight      int
+	Filter           string
+	ColorSpace       string
+	BaseColorSpace   string
+	Palette          []byte
+	BitsPerComponent int
+	ImageMask        bool
+	Decode           []float64
+	Data             []byte
+	Decoded          []byte
 }
 
 // Page contém os elementos extraídos de uma página do PDF.
