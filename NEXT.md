@@ -1,6 +1,6 @@
 # Marcos (o loop de 30 min pega o primeiro `[ ]`)
 
-- [ ] M1 — bootstrap: go.mod, CLI `check`/`rules`, schema do relatório JSON, CI (build/vet/test)
+- [x] M1 — bootstrap: go.mod, CLI `check`/`rules`, schema do relatório JSON, CI (build/vet/test)
 - [ ] M2 — cliente do gerador (`POST /api/danfse`) + runner local; fixture `homologacao.xml` de NFS-e
 - [ ] M3 — leitura de PDF: páginas, MediaBox, runs de texto (fonte/tamanho/cor/posição), linhas (largura), retângulos preenchidos, imagens
 - [ ] M4 — regras estruturais R-001..R-005 com testes
