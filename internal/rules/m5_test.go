@@ -285,4 +285,8 @@ func TestR011AccessKeyBlock(t *testing.T) {
 
 	short := buildTestDoc(t, testPage{content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (%s) Tj ET", testChave[:48])})
 	assertStatus(t, r.Evaluate(short, testXML("2")), report.StatusFail)
+
+	urlOnly := buildTestDoc(t, testPage{content: fmt.Sprintf(
+		"BT /F1 7 Tf 20 700 Td (%s%s) Tj ET", qrURLPrefix, testChave)})
+	assertStatus(t, r.Evaluate(urlOnly, testXML("2")), report.StatusFail)
 }

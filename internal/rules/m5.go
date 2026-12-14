@@ -573,13 +573,24 @@ func checkP11(doc *pdf.Document, xmlData []byte) Outcome {
 		return fail("XML sem chave de acesso válida (Id da NFS-e com 50 dígitos)")
 	}
 	p := doc.Pages[0]
+	keyPage := p
+	keyPage.TextRuns = nil
 	for _, r := range p.TextRuns {
+		lower := strings.ToLower(r.Text)
+		if strings.Contains(lower, "consultapublica") ||
+			strings.Contains(lower, "http://") ||
+			strings.Contains(lower, "https://") {
+			continue
+		}
+		keyPage.TextRuns = append(keyPage.TextRuns, r)
+	}
+	for _, r := range keyPage.TextRuns {
 		if ok, _ := hasDigitBlock(r.Text, expected); ok {
 			return pass("chave de acesso impressa em bloco único de 50 dígitos")
 		}
 	}
 	wrong := ""
-	for _, c := range buildTextClusters(p) {
+	for _, c := range buildTextClusters(keyPage) {
 		if ok, found := hasDigitBlock(c.text, expected); ok {
 			return pass("chave de acesso impressa em bloco único de 50 dígitos")
 		} else if wrong == "" && found != "" {
