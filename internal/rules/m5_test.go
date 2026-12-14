@@ -289,4 +289,23 @@ func TestR011AccessKeyBlock(t *testing.T) {
 	urlOnly := buildTestDoc(t, testPage{content: fmt.Sprintf(
 		"BT /F1 7 Tf 20 700 Td (%s%s) Tj ET", qrURLPrefix, testChave)})
 	assertStatus(t, r.Evaluate(urlOnly, testXML("2")), report.StatusFail)
+
+	splitURL := buildTestDoc(t, testPage{content: fmt.Sprintf(
+		"BT /F1 7 Tf 20 700 Td (%s) Tj (%s) Tj ET", qrURLPrefix, testChave)})
+	assertStatus(t, r.Evaluate(splitURL, testXML("2")), report.StatusFail)
+
+	farSplitURL := buildTestDoc(t, testPage{content: fmt.Sprintf(
+		"BT /F1 7 Tf 20 700 Td (%s) Tj ET\nBT /F1 7 Tf 300 700 Td (%s) Tj ET",
+		qrURLPrefix, testChave)})
+	assertStatus(t, r.Evaluate(farSplitURL, testXML("2")), report.StatusFail)
+
+	urlPlusPrintedKey := buildTestDoc(t, testPage{content: fmt.Sprintf(
+		"BT /F1 7 Tf 20 700 Td (%s%s Chave: %s) Tj ET",
+		qrURLPrefix, testChave, testChave)})
+	assertStatus(t, r.Evaluate(urlPlusPrintedKey, testXML("2")), report.StatusPass)
+
+	urlInRunAndPrintedKeyInAnother := buildTestDoc(t, testPage{content: fmt.Sprintf(
+		"BT /F1 7 Tf 20 700 Td (%s) Tj (%s) Tj ET\nBT /F1 7 Tf 20 690 Td (Chave: %s) Tj ET",
+		qrURLPrefix, testChave, testChave)})
+	assertStatus(t, r.Evaluate(urlInRunAndPrintedKeyInAnother, testXML("2")), report.StatusPass)
 }
