@@ -91,6 +91,13 @@ func TestR007QRSizeAndPosition(t *testing.T) {
 		t.Errorf("evidência sem posição esperada: %s", res.Evidence)
 	}
 
+	shiftedY := docWithImage(size, size, qrPosXCm*ptPerCm, 3*ptPerCm)
+	res = r.Evaluate(shiftedY, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "esperado X=") {
+		t.Errorf("evidência sem posição esperada: %s", res.Evidence)
+	}
+
 	missing := buildTestDoc(t, testPage{content: ""})
 	assertStatus(t, r.Evaluate(missing, nil), report.StatusFail)
 }
@@ -250,6 +257,12 @@ func TestR010TestEnvironmentWarning(t *testing.T) {
 
 	wrongSize := buildTestDoc(t, testPage{resources: res, content: "1 0 0 rg\nBT /F1 8 Tf 20 780 Td (NFS-e SEM VALIDADE JURIDICA) Tj ET"})
 	assertStatus(t, r.Evaluate(wrongSize, testXML("2")), report.StatusFail)
+
+	notBold := buildTestDoc(t, testPage{
+		resources: fontResource("ArialMT"),
+		content:   "1 0 0 rg\nBT /F1 9 Tf 20 780 Td (NFS-e SEM VALIDADE JURIDICA) Tj ET",
+	})
+	assertStatus(t, r.Evaluate(notBold, testXML("2")), report.StatusFail)
 
 	missing := buildTestDoc(t, testPage{resources: res, content: ""})
 	assertStatus(t, r.Evaluate(missing, testXML("2")), report.StatusFail)
