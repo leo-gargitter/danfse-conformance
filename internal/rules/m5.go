@@ -564,6 +564,144 @@ func removeWhitespace(s string) string {
 	return b.String()
 }
 
+func isURLChar(c byte) bool {
+	if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+		return true
+	}
+	switch c {
+	case '-', '.', '_', '~', ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', '\'', '(', ')', '*', '+', ',', ';', '=', '%':
+		return true
+	}
+	return false
+}
+
+func findURLSpans(s string) [][2]int {
+	lower := strings.ToLower(s)
+	prefix := strings.ToLower(qrURLPrefix)
+	var spans [][2]int
+	for from := 0; ; {
+		idx := strings.Index(lower[from:], prefix)
+		if idx < 0 {
+			break
+		}
+		start := from + idx
+		end := start + len(prefix)
+		for n := 0; n < 50 && end < len(s) && s[end] >= '0' && s[end] <= '9'; n++ {
+			end++
+		}
+		spans = append(spans, [2]int{start, end})
+		from = end
+	}
+	covered := func(pos int) bool {
+		for _, sp := range spans {
+			if pos >= sp[0] && pos < sp[1] {
+				return true
+			}
+		}
+		return false
+	}
+	for _, scheme := range []string{"http://", "https://"} {
+		for from := 0; ; {
+			idx := strings.Index(lower[from:], scheme)
+			if idx < 0 {
+				break
+			}
+			start := from + idx
+			if covered(start) {
+				from = start + len(scheme)
+				continue
+			}
+			end := start + len(scheme)
+			for end < len(s) && isURLChar(s[end]) {
+				end++
+			}
+			spans = append(spans, [2]int{start, end})
+			from = end
+		}
+	}
+	sort.Slice(spans, func(i, j int) bool { return spans[i][0] < spans[j][0] })
+	merged := spans[:0]
+	for _, sp := range spans {
+		if len(merged) > 0 && sp[0] <= merged[len(merged)-1][1] {
+			if sp[1] > merged[len(merged)-1][1] {
+				merged[len(merged)-1][1] = sp[1]
+			}
+			continue
+		}
+		merged = append(merged, sp)
+	}
+	return merged
+}
+
+// sanitizePrintedRuns remove trechos de URL (inclusive divididos entre runs da
+// mesma linha) preservando o restante do texto, como a chave impressa que
+// eventualmente divida o run com a URL.
+func sanitizePrintedRuns(p pdf.Page) []pdf.TextRun {
+	runs := p.TextRuns
+	out := append([]pdf.TextRun(nil), runs...)
+	used := make([]bool, len(runs))
+	for i := range runs {
+		if used[i] {
+			continue
+		}
+		var idxs []int
+		for j := i; j < len(runs); j++ {
+			if !used[j] && math.Abs(runs[j].Y-runs[i].Y) <= 1.0 {
+				used[j] = true
+				idxs = append(idxs, j)
+			}
+		}
+		sort.SliceStable(idxs, func(a, b int) bool { return runs[idxs[a]].X < runs[idxs[b]].X })
+		type segment struct {
+			start, end, idx int
+		}
+		var concat strings.Builder
+		segs := make([]segment, len(idxs))
+		for k, idx := range idxs {
+			start := concat.Len()
+			concat.WriteString(runs[idx].Text)
+			segs[k] = segment{start: start, end: concat.Len(), idx: idx}
+		}
+		text := concat.String()
+		spans := findURLSpans(text)
+		if len(spans) == 0 {
+			continue
+		}
+		for _, sg := range segs {
+			var b strings.Builder
+			pos := sg.start
+			for _, sp := range spans {
+				if sp[1] <= pos {
+					continue
+				}
+				if sp[0] >= sg.end {
+					break
+				}
+				cutStart := sp[0]
+				if cutStart < pos {
+					cutStart = pos
+				}
+				cutEnd := sp[1]
+				if cutEnd > sg.end {
+					cutEnd = sg.end
+				}
+				if cutStart > pos {
+					b.WriteString(text[pos:cutStart])
+				}
+				for k := cutStart; k < cutEnd; k++ {
+					b.WriteByte('#')
+				}
+				pos = cutEnd
+			}
+			if pos < sg.end {
+				b.WriteString(text[pos:sg.end])
+			}
+			out[sg.idx].Text = b.String()
+		}
+	}
+	return out
+}
+
 func checkP11(doc *pdf.Document, xmlData []byte) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
@@ -573,13 +711,15 @@ func checkP11(doc *pdf.Document, xmlData []byte) Outcome {
 		return fail("XML sem chave de acesso válida (Id da NFS-e com 50 dígitos)")
 	}
 	p := doc.Pages[0]
-	for _, r := range p.TextRuns {
+	keyPage := p
+	keyPage.TextRuns = sanitizePrintedRuns(p)
+	for _, r := range keyPage.TextRuns {
 		if ok, _ := hasDigitBlock(r.Text, expected); ok {
 			return pass("chave de acesso impressa em bloco único de 50 dígitos")
 		}
 	}
 	wrong := ""
-	for _, c := range buildTextClusters(p) {
+	for _, c := range buildTextClusters(keyPage) {
 		if ok, found := hasDigitBlock(c.text, expected); ok {
 			return pass("chave de acesso impressa em bloco único de 50 dígitos")
 		} else if wrong == "" && found != "" {
