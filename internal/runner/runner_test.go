@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"encoding/xml"
 	"errors"
 	"os"
 	"path/filepath"
@@ -136,5 +137,59 @@ func TestRunHomologacaoFixture(t *testing.T) {
 	const key = "35503081123456780001950000000000000000000000000001"
 	if !strings.Contains(text, `Id="NFS`+key+`"`) {
 		t.Error("fixture não contém chave de acesso de 50 dígitos")
+	}
+}
+
+func TestHomologacaoFixtureStructure(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "homologacao.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Versao string `xml:"versao,attr"`
+		Inf    struct {
+			ID    string `xml:"Id,attr"`
+			NNFSe string `xml:"nNFSe"`
+			Emit  struct {
+				CNPJ string `xml:"CNPJ"`
+				Nome string `xml:"xNome"`
+			} `xml:"emit"`
+			DPS struct {
+				Inf struct {
+					TpAmb string `xml:"tpAmb"`
+					Toma  struct {
+						CNPJ string `xml:"CNPJ"`
+					} `xml:"toma"`
+					IBSCBS struct {
+						FinNFSe string `xml:"finNFSe"`
+					} `xml:"IBSCBS"`
+				} `xml:"infDPS"`
+			} `xml:"DPS"`
+		} `xml:"infNFSe"`
+	}
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("fixture não é XML válido: %v", err)
+	}
+	if doc.Versao != "1.00" {
+		t.Errorf("versao = %q", doc.Versao)
+	}
+	chave := strings.TrimPrefix(doc.Inf.ID, "NFS")
+	if len(chave) != 50 {
+		t.Errorf("chave com %d dígitos, esperado 50: %q", len(chave), chave)
+	}
+	for _, c := range chave {
+		if c < '0' || c > '9' {
+			t.Errorf("chave contém caractere não numérico: %q", chave)
+			break
+		}
+	}
+	if doc.Inf.NNFSe == "" || doc.Inf.DPS.Inf.TpAmb != "2" {
+		t.Errorf("dados de identificação/homologação ausentes: %+v", doc.Inf)
+	}
+	if doc.Inf.Emit.CNPJ == "" || doc.Inf.Emit.Nome == "" {
+		t.Errorf("emitente ausente: %+v", doc.Inf.Emit)
+	}
+	if doc.Inf.DPS.Inf.Toma.CNPJ == "" || doc.Inf.DPS.Inf.IBSCBS.FinNFSe == "" {
+		t.Errorf("tomador ou IBSCBS ausentes no DPS")
 	}
 }
