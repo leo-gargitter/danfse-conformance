@@ -100,6 +100,23 @@ func TestR007QRSizeAndPosition(t *testing.T) {
 
 	missing := buildTestDoc(t, testPage{content: ""})
 	assertStatus(t, r.Evaluate(missing, nil), report.StatusFail)
+
+	wrongQRWithLogoAtExpectedSpot := buildRasterQRDoc(t, qrURLPrefix+testChave)
+	qrPage := wrongQRWithLogoAtExpectedSpot.Pages[0]
+	qrPage.Images[0].X = 10 * ptPerCm
+	qrPage.Images[0].Y = qrPage.MediaBox.Y1 - qrPosYCm*ptPerCm - size
+	qrPage.Images = append([]pdf.Image{{
+		Name:   "Logo",
+		X:      qrPosXCm * ptPerCm,
+		Y:      qrPage.MediaBox.Y1 - qrPosYCm*ptPerCm - size,
+		Width:  size,
+		Height: size,
+	}}, qrPage.Images...)
+	res = r.Evaluate(wrongQRWithLogoAtExpectedSpot, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "esperado X=") {
+		t.Errorf("R-007 validou imagem que não é QR Code: %s", res.Evidence)
+	}
 }
 
 func qrDocWithComplement(t *testing.T, lines []string, res string) *pdf.Document {
