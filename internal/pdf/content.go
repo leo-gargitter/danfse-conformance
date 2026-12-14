@@ -646,17 +646,41 @@ func (in *pageInterpreter) doXObject(name string, state graphicsState) error {
 		if d, err := s.decodeStream(xv); err == nil {
 			decoded = d
 		}
+		colorSpace, baseColorSpace, palette := s.imageColorSpace(xv.dict["ColorSpace"])
+		bits := int(s.number(xv.dict["BitsPerComponent"]))
+		if bits <= 0 {
+			bits = 8
+		}
+		imageMask := false
+		if mv := s.deref(xv.dict["ImageMask"]); mv.kind == kindBool {
+			imageMask = mv.b
+		}
+		var decode []float64
+		if dv := s.deref(xv.dict["Decode"]); dv.kind == kindArray {
+			for _, item := range dv.arr {
+				item = s.deref(item)
+				if item.kind == kindNumber {
+					decode = append(decode, item.num)
+				}
+			}
+		}
 		in.page.Images = append(in.page.Images, Image{
-			Name:        name,
-			X:           minX,
-			Y:           minY,
-			Width:       maxX - minX,
-			Height:      maxY - minY,
-			PixelWidth:  int(s.number(xv.dict["Width"])),
-			PixelHeight: int(s.number(xv.dict["Height"])),
-			Filter:      filter,
-			Data:        xv.stream,
-			Decoded:     decoded,
+			Name:             name,
+			X:                minX,
+			Y:                minY,
+			Width:            maxX - minX,
+			Height:           maxY - minY,
+			PixelWidth:       int(s.number(xv.dict["Width"])),
+			PixelHeight:      int(s.number(xv.dict["Height"])),
+			Filter:           filter,
+			ColorSpace:       colorSpace,
+			BaseColorSpace:   baseColorSpace,
+			Palette:          palette,
+			BitsPerComponent: bits,
+			ImageMask:        imageMask,
+			Decode:           decode,
+			Data:             xv.stream,
+			Decoded:          decoded,
 		})
 	case "Form":
 		data, err := s.decodeStream(xv)

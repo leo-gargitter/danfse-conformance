@@ -1,12 +1,16 @@
 package rules
 
 import (
+	"bytes"
+	"compress/zlib"
 	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
 	"github.com/leo-gargitter/danfse-conformance/internal/report"
+	"github.com/makiuchi-d/gozxing"
+	"github.com/makiuchi-d/gozxing/qrcode"
 )
 
 const testChave = "35503082262626262000113000000000010326110000001035"
@@ -111,6 +115,55 @@ func qrDocWithComplement(t *testing.T, lines []string, res string) *pdf.Document
 	return doc
 }
 
+func buildRasterQRDoc(t *testing.T, payload string) *pdf.Document {
+	t.Helper()
+	const px = 256
+	matrix, err := qrcode.NewQRCodeWriter().Encode(
+		payload, gozxing.BarcodeFormat_QR_CODE, px, px, nil)
+	if err != nil {
+		t.Fatalf("gerando QR de teste: %v", err)
+	}
+	w, h := matrix.GetWidth(), matrix.GetHeight()
+	pixels := make([]byte, w*h)
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			if matrix.Get(x, y) {
+				pixels[y*w+x] = 0
+			} else {
+				pixels[y*w+x] = 255
+			}
+		}
+	}
+	var compressed bytes.Buffer
+	zw := zlib.NewWriter(&compressed)
+	if _, err := zw.Write(pixels); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	content := "q 43.1 0 0 43.1 495.5 751.6 cm /QR Do Q"
+	var buf bytes.Buffer
+	buf.WriteString("%PDF-1.7\n")
+	fmt.Fprintf(&buf, "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
+	fmt.Fprintf(&buf, "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n")
+	fmt.Fprintf(&buf, "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /QR 5 0 R >> >> /Contents 4 0 R >>\nendobj\n")
+	fmt.Fprintf(&buf, "4 0 obj\n<< /Length %d >>\nstream\n%s\nendstream\nendobj\n", len(content), content)
+	fmt.Fprintf(&buf, "5 0 obj\n<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n",
+		w, h, compressed.Len())
+	buf.Write(compressed.Bytes())
+	buf.WriteString("\nendstream\nendobj\n")
+	buf.WriteString("trailer\n<< /Root 1 0 R >>\n%%EOF\n")
+	doc, err := pdf.Parse(buf.Bytes())
+	if err != nil {
+		t.Fatalf("parse do PDF com QR raster: %v", err)
+	}
+	if len(doc.Pages) != 1 || len(doc.Pages[0].Images) != 1 {
+		t.Fatalf("PDF com QR não produziu imagem: %+v", doc.Pages)
+	}
+	return doc
+}
+
 func TestR008QRComplementText(t *testing.T) {
 	r := ruleByID(t, "R-008")
 	res := fontResource("MicrosoftSansSerif")
@@ -139,30 +192,42 @@ func TestR008QRComplementText(t *testing.T) {
 	}, "\n")
 	wrongSize := buildTestDoc(t, testPage{resources: res, content: wrongSizeContent})
 	assertStatus(t, r.Evaluate(wrongSize, nil), report.StatusFail)
+
+	arbitrary := qrDocWithComplement(t, []string{
+		"linha um qualquer",
+		"linha dois qualquer",
+		"linha tres qualquer",
+	}, res)
+	assertStatus(t, r.Evaluate(arbitrary, nil), report.StatusFail)
 }
 
 func TestR009QRUrl(t *testing.T) {
 	r := ruleByID(t, "R-009")
 	expected := qrURLPrefix + testChave
 
-	inImage := buildTestDoc(t, testPage{content: ""})
-	inImage.Pages[0].Images = append(inImage.Pages[0].Images, pdf.Image{Name: "QR", Data: []byte(expected)})
-	assertStatus(t, r.Evaluate(inImage, testXML("2")), report.StatusPass)
+	ok := buildRasterQRDoc(t, expected)
+	assertStatus(t, r.Evaluate(ok, testXML("2")), report.StatusPass)
 
-	decoded := buildTestDoc(t, testPage{content: ""})
-	decoded.Pages[0].Images = append(decoded.Pages[0].Images, pdf.Image{Name: "QR", Data: []byte("comprimido"), Decoded: []byte(expected)})
-	assertStatus(t, r.Evaluate(decoded, testXML("2")), report.StatusPass)
-
-	inText := buildTestDoc(t, testPage{content: fmt.Sprintf("BT /F1 6 Tf 10 10 Td (%s) Tj ET", expected)})
-	assertStatus(t, r.Evaluate(inText, testXML("2")), report.StatusPass)
-
-	wrongKey := buildTestDoc(t, testPage{content: ""})
-	wrongKey.Pages[0].Images = append(wrongKey.Pages[0].Images, pdf.Image{Name: "QR", Data: []byte(qrURLPrefix + strings.Repeat("9", 50))})
+	wrongKey := buildRasterQRDoc(t, qrURLPrefix+strings.Repeat("9", 50))
 	res := r.Evaluate(wrongKey, testXML("2"))
 	assertStatus(t, res, report.StatusFail)
 	if !strings.Contains(res.Evidence, "URL esperada") {
 		t.Errorf("evidência sem URL esperada: %s", res.Evidence)
 	}
+
+	asciiBytesOnly := buildTestDoc(t, testPage{content: ""})
+	asciiBytesOnly.Pages[0].Images = append(asciiBytesOnly.Pages[0].Images, pdf.Image{
+		Name: "QR", PixelWidth: 10, PixelHeight: 10, Data: []byte(expected),
+		ColorSpace: "DeviceGray", BitsPerComponent: 8,
+	})
+	res = r.Evaluate(asciiBytesOnly, testXML("2"))
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "decodificar") {
+		t.Errorf("evidência sem falha de decodificação: %s", res.Evidence)
+	}
+
+	textOnly := buildTestDoc(t, testPage{content: fmt.Sprintf("BT /F1 6 Tf 10 10 Td (%s) Tj ET", expected)})
+	assertStatus(t, r.Evaluate(textOnly, testXML("2")), report.StatusFail)
 
 	missing := buildTestDoc(t, testPage{content: ""})
 	assertStatus(t, r.Evaluate(missing, testXML("2")), report.StatusFail)

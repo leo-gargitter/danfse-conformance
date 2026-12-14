@@ -7,6 +7,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
 	"github.com/leo-gargitter/danfse-conformance/internal/report"
@@ -306,51 +307,48 @@ func checkP07(doc *pdf.Document, _ []byte) Outcome {
 		im.Width/ptPerCm, im.Height/ptPerCm, xCm, yCm))
 }
 
+func canonicalQRText(s string) string {
+	var b strings.Builder
+	for _, r := range normalizeText(s) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
 func findComplementClusters(p pdf.Page) []textCluster {
 	clusters := buildTextClusters(p)
-	rem := normalizeText(qrComplementText)
-	var selected []textCluster
-	for _, c := range clusters {
-		if len(c.norm) < 12 {
-			continue
-		}
-		if strings.HasPrefix(rem, c.norm) {
-			selected = append(selected, c)
-			rem = strings.TrimSpace(rem[len(c.norm):])
-			if rem == "" {
-				return selected
+	expected := canonicalQRText(qrComplementText)
+	if expected == "" {
+		return nil
+	}
+	for start := 0; start < len(clusters); start++ {
+		pos := 0
+		var selected []textCluster
+		for _, c := range clusters[start:] {
+			if pos == len(expected) {
+				break
+			}
+			cc := canonicalQRText(c.text)
+			if cc == "" {
+				continue
+			}
+			remaining := expected[pos:]
+			if strings.HasPrefix(remaining, cc) {
+				selected = append(selected, c)
+				pos += len(cc)
+				continue
+			}
+			if pos == 0 {
+				break
 			}
 		}
-	}
-
-	qr, ok := selectQRImage(p)
-	if !ok {
-		return nil
-	}
-	var region []textCluster
-	for _, c := range clusters {
-		if c.y < qr.Y && c.y >= qr.Y-6*ptPerCm && c.x >= qr.X-8*ptPerCm {
-			region = append(region, c)
+		if pos == len(expected) && len(selected) > 0 {
+			return selected
 		}
 	}
-	if len(region) == 0 {
-		return nil
-	}
-	var anchored []textCluster
-	for _, c := range region {
-		if strings.Contains(c.norm, "AUTENTICIDADE") ||
-			strings.Contains(c.norm, "VERIFICADA") ||
-			strings.Contains(c.norm, "CODIGO QR") ||
-			strings.Contains(c.norm, "CHAVE DE ACESSO") ||
-			strings.Contains(c.norm, "PORTAL NACIONAL") ||
-			strings.Contains(c.norm, "LEITURA DESTE") {
-			anchored = append(anchored, c)
-		}
-	}
-	if len(anchored) > 0 {
-		return anchored
-	}
-	return region
+	return nil
 }
 
 func countDistinctLines(clusters []textCluster) int {
@@ -377,7 +375,7 @@ func checkP08(doc *pdf.Document, _ []byte) Outcome {
 	p := doc.Pages[0]
 	clusters := findComplementClusters(p)
 	if len(clusters) == 0 {
-		return fail("texto complementar do QR não encontrado")
+		return fail(fmt.Sprintf("texto complementar do QR não encontrado (esperado: %q)", qrComplementText))
 	}
 	if lines := countDistinctLines(clusters); lines != 3 {
 		return fail(fmt.Sprintf("texto complementar do QR em %d linha(s), esperado 3", lines))
@@ -461,27 +459,52 @@ func checkP09(doc *pdf.Document, xmlData []byte) Outcome {
 	}
 	expected := qrURLPrefix + chave
 	p := doc.Pages[0]
-	for _, t := range p.TextRuns {
-		if strings.Contains(t.Text, expected) {
-			return pass("texto do QR aponta para a URL de consulta pública com a chave de acesso")
+	if len(p.Images) == 0 {
+		return fail(fmt.Sprintf("QR Code não encontrado para validar a URL esperada %q", expected))
+	}
+
+	order := make([]int, 0, len(p.Images))
+	if selected, ok := selectQRImage(p); ok {
+		for i, im := range p.Images {
+			if im.Name == selected.Name && im.X == selected.X && im.Y == selected.Y &&
+				im.Width == selected.Width && im.Height == selected.Height {
+				order = append(order, i)
+				break
+			}
 		}
 	}
-	for _, c := range buildTextClusters(p) {
-		if strings.Contains(c.text, expected) || strings.Contains(c.concat, expected) {
-			return pass("texto do QR aponta para a URL de consulta pública com a chave de acesso")
+	for i := range p.Images {
+		found := false
+		for _, j := range order {
+			if j == i {
+				found = true
+				break
+			}
+		}
+		if !found {
+			order = append(order, i)
 		}
 	}
-	for _, im := range p.Images {
-		if bytes.Contains(im.Data, []byte(expected)) || bytes.Contains(im.Decoded, []byte(expected)) {
+
+	var decodedPayloads []string
+	var decodeErrors []string
+	for _, idx := range order {
+		payload, err := decodeQRPayload(p.Images[idx])
+		if err != nil {
+			decodeErrors = append(decodeErrors, fmt.Sprintf("imagem %q: %v", p.Images[idx].Name, err))
+			continue
+		}
+		payload = strings.TrimSpace(payload)
+		decodedPayloads = append(decodedPayloads, payload)
+		if payload == expected {
 			return pass("QR Code aponta para a URL de consulta pública com a chave de acesso")
 		}
 	}
-	for _, t := range p.TextRuns {
-		if idx := strings.Index(t.Text, qrURLPrefix); idx >= 0 {
-			return fail(fmt.Sprintf("texto do QR aponta para %q, esperado %q", t.Text[idx:], expected))
-		}
+	if len(decodedPayloads) > 0 {
+		return fail(fmt.Sprintf("QR Code aponta para %q, esperado %q (URL esperada)", decodedPayloads[0], expected))
 	}
-	return fail(fmt.Sprintf("texto do QR não contém a URL esperada %q", expected))
+	return fail(fmt.Sprintf("não foi possível decodificar o QR Code para validar a URL esperada %q: %s",
+		expected, strings.Join(decodeErrors, "; ")))
 }
 
 func checkP10(doc *pdf.Document, xmlData []byte) Outcome {
