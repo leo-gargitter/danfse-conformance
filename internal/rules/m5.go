@@ -247,20 +247,32 @@ func selectQRImage(p pdf.Page) (pdf.Image, bool) {
 	if len(p.Images) == 0 {
 		return pdf.Image{}, false
 	}
-	var square []pdf.Image
+	var decoded []pdf.Image
 	for _, im := range p.Images {
 		if im.Width <= 0 || im.Height <= 0 {
 			continue
 		}
-		minDim := math.Min(im.Width, im.Height)
-		maxDim := math.Max(im.Width, im.Height)
-		if minDim/maxDim >= 0.9 {
-			square = append(square, im)
+		if payload, err := decodeQRPayload(im); err == nil && strings.TrimSpace(payload) != "" {
+			decoded = append(decoded, im)
 		}
 	}
-	candidates := square
+	candidates := decoded
 	if len(candidates) == 0 {
-		candidates = p.Images
+		var square []pdf.Image
+		for _, im := range p.Images {
+			if im.Width <= 0 || im.Height <= 0 {
+				continue
+			}
+			minDim := math.Min(im.Width, im.Height)
+			maxDim := math.Max(im.Width, im.Height)
+			if minDim/maxDim >= 0.9 {
+				square = append(square, im)
+			}
+		}
+		candidates = square
+		if len(candidates) == 0 {
+			candidates = p.Images
+		}
 	}
 	xExp, yExp := qrExpectedOrigin(p)
 	best := candidates[0]
