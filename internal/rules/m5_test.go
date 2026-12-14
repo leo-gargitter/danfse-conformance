@@ -388,3 +388,11 @@ func TestR006HeaderPhrasesSplitAcrossRuns(t *testing.T) {
 	doc := buildTestDoc(t, testPage{resources: res, content: content})
 	assertStatus(t, r.Evaluate(doc, nil), report.StatusPass)
 }
+
+func TestR010WarningSplitAcrossRuns(t *testing.T) {
+	r := ruleByID(t, "R-010")
+	res := fontResource("Arial-BoldMT")
+	content := "1 0 0 rg\nBT /F1 9 Tf 20 780 Td (NFS-e SEM VALIDADE) Tj (JURIDICA) Tj ET"
+	doc := buildTestDoc(t, testPage{resources: res, content: content})
+	assertStatus(t, r.Evaluate(doc, testXML("2")), report.StatusPass)
+}
