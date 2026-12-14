@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
@@ -8,8 +9,10 @@ import (
 	"os"
 	"text/tabwriter"
 
+	"github.com/leo-gargitter/danfse-conformance/internal/generator"
 	"github.com/leo-gargitter/danfse-conformance/internal/report"
 	"github.com/leo-gargitter/danfse-conformance/internal/rules"
+	"github.com/leo-gargitter/danfse-conformance/internal/runner"
 )
 
 func main() {
@@ -73,7 +76,11 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	xmlPath := fs.String("xml", "", "caminho do XML da NFS-e")
 	generatorURL := fs.String("generator", "", "URL do gerador do DANFSe")
+	generatorCmd := fs.String("generator-cmd", "", "comando local do gerador em modo subprocesso")
 	reportPath := fs.String("report", "", "caminho do relatório JSON de saída")
+	pdfPath := fs.String("pdf", "", "caminho para salvar o PDF gerado")
+	stc := fs.String("stc", "0", "situação da nota: 0 válida, 1 substituída ou 2 cancelada")
+	canhoto := fs.Bool("canhoto", true, "inclui o canhoto no DANFSe")
 	asJSON := fs.Bool("json", false, "imprime o relatório em JSON na saída padrão")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -82,20 +89,54 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "erro: --xml é obrigatório")
 		return 2
 	}
-	if *generatorURL == "" {
-		fmt.Fprintln(stderr, "erro: --generator é obrigatório")
+	if *generatorURL == "" && *generatorCmd == "" {
+		fmt.Fprintln(stderr, "erro: --generator ou --generator-cmd é obrigatório")
+		return 2
+	}
+	if *generatorURL != "" && *generatorCmd != "" {
+		fmt.Fprintln(stderr, "erro: use apenas um entre --generator e --generator-cmd")
 		return 2
 	}
 	if _, err := os.Stat(*xmlPath); err != nil {
 		fmt.Fprintf(stderr, "erro: XML inacessível: %v\n", err)
 		return 2
 	}
-	if _, err := url.ParseRequestURI(*generatorURL); err != nil {
-		fmt.Fprintf(stderr, "erro: URL do gerador inválida: %v\n", err)
-		return 2
+	if *generatorURL != "" {
+		if _, err := url.ParseRequestURI(*generatorURL); err != nil {
+			fmt.Fprintf(stderr, "erro: URL do gerador inválida: %v\n", err)
+			return 2
+		}
 	}
 
-	rep := report.New(*xmlPath, *generatorURL)
+	var gen generator.Generator
+	generatorLabel := *generatorURL
+	if *generatorCmd != "" {
+		gen = &generator.Subprocess{Path: *generatorCmd}
+		generatorLabel = "cmd:" + *generatorCmd
+	} else {
+		client, err := generator.NewHTTPClient(*generatorURL)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: %v\n", err)
+			return 2
+		}
+		gen = client
+	}
+
+	_, err := runner.Run(context.Background(), runner.Config{
+		XMLPath:    *xmlPath,
+		OutputPath: *pdfPath,
+		Generator:  gen,
+		Options: generator.Options{
+			STC:     *stc,
+			Canhoto: generator.Bool(*canhoto),
+		},
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "erro: %v\n", err)
+		return 1
+	}
+
+	rep := report.New(*xmlPath, generatorLabel)
 	for _, r := range rules.Catalog() {
 		rep.Add(report.RuleResult{
 			ID:          r.ID,

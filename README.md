@@ -14,4 +14,8 @@ danfse-conformance check --xml nota.xml --generator http://127.0.0.1:8080 --repo
 Saída: relatório por regra (`PASS` / `FAIL` / `SKIP`) com a seção da NT, evidência e exit code 1
 quando algo falha.
 
+Flags opcionais do `check`: `--pdf F` salva o PDF gerado, `--stc 0|1|2` seleciona a situação da
+nota, `--canhoto=false` oculta o canhoto e `--generator-cmd CMD` usa um gerador local em
+subprocesso (XML na stdin, PDF na stdout) em vez de `--generator URL`.
+
 Status: em desenvolvimento — ver `NEXT.md` (marcos) e `SPEC.md` (arquitetura e catálogo de regras).
