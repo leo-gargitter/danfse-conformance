@@ -11,9 +11,10 @@ import (
 )
 
 type testPage struct {
-	mediaBox string
-	rotate   string
-	content  string
+	mediaBox  string
+	rotate    string
+	resources string
+	content   string
 }
 
 func buildTestDoc(t *testing.T, pages ...testPage) *pdf.Document {
@@ -48,8 +49,12 @@ func buildTestDoc(t *testing.T, pages ...testPage) *pdf.Document {
 		if p.rotate != "" {
 			rot = " /Rotate " + p.rotate
 		}
-		fmt.Fprintf(&buf, "%d 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [%s]%s /Resources << >> /Contents %d 0 R >>\nendobj\n",
-			r.page, mb, rot, r.content)
+		res := p.resources
+		if res == "" {
+			res = "<< >>"
+		}
+		fmt.Fprintf(&buf, "%d 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [%s]%s /Resources %s /Contents %d 0 R >>\nendobj\n",
+			r.page, mb, rot, res, r.content)
 		fmt.Fprintf(&buf, "%d 0 obj\n<< /Length %d >>\nstream\n%s\nendstream\nendobj\n",
 			r.content, len(p.content), p.content)
 	}
@@ -191,15 +196,15 @@ func TestR005GrayBackgrounds(t *testing.T) {
 	assertStatus(t, r.Evaluate(noTitleBG, nil), report.StatusFail)
 }
 
-func TestCatalogHasChecksForM4(t *testing.T) {
-	for _, id := range []string{"R-001", "R-002", "R-003", "R-004", "R-005"} {
+func TestCatalogHasChecksForM4AndM5(t *testing.T) {
+	for _, id := range []string{"R-001", "R-002", "R-003", "R-004", "R-005", "R-006", "R-007", "R-008", "R-009", "R-010", "R-011"} {
 		r := ruleByID(t, id)
 		if r.Check == nil {
 			t.Errorf("%s sem função de checagem", id)
 		}
 	}
 	for _, r := range Catalog() {
-		if r.ID >= "R-006" && r.Check != nil {
+		if r.ID >= "R-012" && r.Check != nil {
 			t.Errorf("%s deveria ficar para marco posterior", r.ID)
 		}
 	}

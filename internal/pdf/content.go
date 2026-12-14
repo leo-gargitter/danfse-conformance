@@ -642,6 +642,10 @@ func (in *pageInterpreter) doXObject(name string, state graphicsState) error {
 		if f := s.streamFilters(xv.dict["Filter"]); len(f) > 0 {
 			filter = strings.Join(f, "/")
 		}
+		var decoded []byte
+		if d, err := s.decodeStream(xv); err == nil {
+			decoded = d
+		}
 		in.page.Images = append(in.page.Images, Image{
 			Name:        name,
 			X:           minX,
@@ -652,6 +656,7 @@ func (in *pageInterpreter) doXObject(name string, state graphicsState) error {
 			PixelHeight: int(s.number(xv.dict["Height"])),
 			Filter:      filter,
 			Data:        xv.stream,
+			Decoded:     decoded,
 		})
 	case "Form":
 		data, err := s.decodeStream(xv)

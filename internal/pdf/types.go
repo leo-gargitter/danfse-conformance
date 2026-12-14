@@ -62,6 +62,7 @@ type Image struct {
 	PixelHeight int
 	Filter      string
 	Data        []byte
+	Decoded     []byte
 }
 
 // Page contém os elementos extraídos de uma página do PDF.
