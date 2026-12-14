@@ -1,0 +1,16 @@
+version: '3'
+
+tasks:
+  build:
+    cmds:
+      - go build ./...
+  vet:
+    cmds:
+      - go vet ./...
+  test:
+    cmds:
+      - go test -count=1 ./...
+  lint:
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
