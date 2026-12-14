@@ -202,4 +202,13 @@ func TestFixtureHomologacao(t *testing.T) {
 	if digits != 50 {
 		t.Errorf("Id com %d dígitos, esperado 50: %s", digits, root.Inf.ID)
 	}
+	text := string(data)
+	for _, tag := range []string{
+		"<emit>", "<toma>", "<interm>", "<dest>", "<serv>",
+		"<tribMun>", "<tribFed>", "<IBSCBS>", "<valores>",
+	} {
+		if !strings.Contains(text, tag) {
+			t.Errorf("fixture sem bloco %s", tag)
+		}
+	}
 }
