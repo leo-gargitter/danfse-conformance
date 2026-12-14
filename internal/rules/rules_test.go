@@ -51,7 +51,7 @@ func buildTestDoc(t *testing.T, pages ...testPage) *pdf.Document {
 		}
 		res := p.resources
 		if res == "" {
-			res = "<< >>"
+			res = defaultTestResources()
 		}
 		fmt.Fprintf(&buf, "%d 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [%s]%s /Resources %s /Contents %d 0 R >>\nendobj\n",
 			r.page, mb, rot, res, r.content)
@@ -64,6 +64,19 @@ func buildTestDoc(t *testing.T, pages ...testPage) *pdf.Document {
 		t.Fatalf("parse do PDF sintético: %v", err)
 	}
 	return doc
+}
+
+func defaultTestResources() string {
+	return strings.Join([]string{
+		"<<",
+		"/Font <<",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>",
+		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >>",
+		"/F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >>",
+		">>",
+		">>",
+	}, " ")
 }
 
 func validContent() string {
@@ -85,8 +98,13 @@ func validContent() string {
 		"BT /F1 9 Tf 20 810 Td (DANFSe v2.0) Tj ET",
 		"BT /F1 9 Tf 20 798 Td (Documento Auxiliar da NFS-e) Tj ET",
 		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO) Tj ET",
-		"BT /F1 7 Tf 20 485 Td (Emitente da NFS-e) Tj ET",
-		"BT /F1 7 Tf 20 305 Td (Valor Liquido da NFS-e + IBS/CBS) Tj ET",
+		"BT /F1 7 Tf 20 485 Td (EMITENTE DA NFS-E) Tj ET",
+		"BT /F1 7 Tf 20 305 Td (VALOR LIQUIDO DA NFS-E + IBS/CBS) Tj ET",
+		"BT /F1 6 Tf 20 465 Td (CNPJ/CPF:) Tj ET",
+		"BT /F3 7 Tf 20 455 Td (62626262000113) Tj ET",
+		"BT /F1 7 Tf 20 440 Td (CHAVE DE ACESSO:) Tj ET",
+		"BT /F3 7 Tf 20 430 Td (35503082262626262000113000000000010326110000001035) Tj ET",
+		"BT /F3 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA) Tj ET",
 	}, "\n")
 }
 
@@ -196,16 +214,123 @@ func TestR005GrayBackgrounds(t *testing.T) {
 	assertStatus(t, r.Evaluate(noTitleBG, nil), report.StatusFail)
 }
 
-func TestCatalogHasChecksForM4AndM5(t *testing.T) {
-	for _, id := range []string{"R-001", "R-002", "R-003", "R-004", "R-005", "R-006", "R-007", "R-008", "R-009", "R-010", "R-011"} {
+func TestCatalogHasChecksForM4M5AndM6(t *testing.T) {
+	for _, id := range []string{
+		"R-001", "R-002", "R-003", "R-004", "R-005",
+		"R-006", "R-007", "R-008", "R-009", "R-010", "R-011",
+		"R-012", "R-013", "R-014",
+	} {
 		r := ruleByID(t, id)
 		if r.Check == nil {
 			t.Errorf("%s sem função de checagem", id)
 		}
 	}
 	for _, r := range Catalog() {
-		if r.ID >= "R-012" && r.Check != nil {
+		if r.ID >= "R-015" && r.Check != nil {
 			t.Errorf("%s deveria ficar para marco posterior", r.ID)
 		}
 	}
+}
+
+func TestR012BlockTitleFonts(t *testing.T) {
+	r := ruleByID(t, "R-012")
+	ok := buildTestDoc(t, testPage{content: validContent()})
+	assertStatus(t, r.Evaluate(ok, nil), report.StatusPass)
+
+	wrongSize := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO)", "BT /F1 6 Tf 20 505 Td (IDENTIFICACAO)", 1)})
+	res := r.Evaluate(wrongSize, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "7 pt") {
+		t.Errorf("evidência sem tamanho esperado: %s", res.Evidence)
+	}
+
+	notBold := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO)", "BT /F2 7 Tf 20 505 Td (IDENTIFICACAO)", 1)})
+	assertStatus(t, r.Evaluate(notBold, nil), report.StatusFail)
+
+	wrongFont := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO)", "BT /F4 7 Tf 20 505 Td (IDENTIFICACAO)", 1)})
+	assertStatus(t, r.Evaluate(wrongFont, nil), report.StatusFail)
+
+	notUpper := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO)", "BT /F1 7 Tf 20 505 Td (Identificacao)", 1)})
+	res = r.Evaluate(notUpper, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "caixa alta") {
+		t.Errorf("evidência sem caixa alta: %s", res.Evidence)
+	}
+
+	wrongColor := buildTestDoc(t, testPage{content: "0 0 1 rg\n" + validContent()})
+	assertStatus(t, r.Evaluate(wrongColor, nil), report.StatusFail)
+}
+
+func TestR013FieldLabelFonts(t *testing.T) {
+	r := ruleByID(t, "R-013")
+	ok := buildTestDoc(t, testPage{content: validContent()})
+	assertStatus(t, r.Evaluate(ok, nil), report.StatusPass)
+
+	wrongSize := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 6 Tf 20 465 Td (CNPJ/CPF:)", "BT /F1 7 Tf 20 465 Td (CNPJ/CPF:)", 1)})
+	res := r.Evaluate(wrongSize, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "CNPJ/CPF") {
+		t.Errorf("evidência sem label: %s", res.Evidence)
+	}
+
+	notBold := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 6 Tf 20 465 Td (CNPJ/CPF:)", "BT /F2 6 Tf 20 465 Td (CNPJ/CPF:)", 1)})
+	assertStatus(t, r.Evaluate(notBold, nil), report.StatusFail)
+
+	wrongFont := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 6 Tf 20 465 Td (CNPJ/CPF:)", "BT /F3 6 Tf 20 465 Td (CNPJ/CPF:)", 1)})
+	assertStatus(t, r.Evaluate(wrongFont, nil), report.StatusFail)
+
+	specialWrongSize := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 440 Td (CHAVE DE ACESSO:)", "BT /F1 6 Tf 20 440 Td (CHAVE DE ACESSO:)", 1)})
+	assertStatus(t, r.Evaluate(specialWrongSize, nil), report.StatusFail)
+
+	specialNotUpper := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F1 7 Tf 20 440 Td (CHAVE DE ACESSO:)", "BT /F1 7 Tf 20 440 Td (Chave de Acesso:)", 1)})
+	res = r.Evaluate(specialNotUpper, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "2.1.2") {
+		t.Errorf("evidência sem bloco 2.1.2: %s", res.Evidence)
+	}
+
+	wrongColor := buildTestDoc(t, testPage{content: "0 0 1 rg\n" + validContent()})
+	assertStatus(t, r.Evaluate(wrongColor, nil), report.StatusFail)
+}
+
+func TestR014ContentFonts(t *testing.T) {
+	r := ruleByID(t, "R-014")
+	ok := buildTestDoc(t, testPage{content: validContent()})
+	assertStatus(t, r.Evaluate(ok, nil), report.StatusPass)
+
+	wrongSize := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F3 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", "BT /F3 6 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", 1)})
+	res := r.Evaluate(wrongSize, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "PRESTADORA") {
+		t.Errorf("evidência sem conteúdo: %s", res.Evidence)
+	}
+
+	wrongFont := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F3 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", "BT /F2 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", 1)})
+	res = r.Evaluate(wrongFont, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Microsoft Sans Serif") {
+		t.Errorf("evidência sem fonte esperada: %s", res.Evidence)
+	}
+
+	boldContent := buildTestDoc(t, testPage{content: strings.Replace(validContent(),
+		"BT /F3 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", "BT /F4 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA)", 1)})
+	res = r.Evaluate(boldContent, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "normal") {
+		t.Errorf("evidência sem formato normal: %s", res.Evidence)
+	}
+
+	wrongColor := buildTestDoc(t, testPage{content: "0 0 1 rg\n" + validContent()})
+	assertStatus(t, r.Evaluate(wrongColor, nil), report.StatusFail)
 }
