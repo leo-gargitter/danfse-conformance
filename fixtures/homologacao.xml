@@ -104,6 +104,21 @@
           </end>
           <email>compras@tomadora.example</email>
         </toma>
+        <indDest>1</indDest>
+        <dest>
+          <CNPJ>84848484000113</CNPJ>
+          <xNome>DESTINATARIA FICTICIA LTDA</xNome>
+          <end>
+            <endNac>
+              <cMun>3550308</cMun>
+              <CEP>04010000</CEP>
+            </endNac>
+            <xLgr>RUA DA DESTINATARIA</xLgr>
+            <nro>400</nro>
+            <xBairro>VILA MARIANA</xBairro>
+          </end>
+          <email>recepcao@destinataria.example</email>
+        </dest>
         <interm>
           <CNPJ>73737373000113</CNPJ>
           <xNome>INTERMEDIARIA FICTICIA LTDA</xNome>
@@ -192,21 +207,6 @@
         <IBSCBS>
           <indFinal>0</indFinal>
           <cIndOp>100301</cIndOp>
-          <indDest>0</indDest>
-          <dest>
-            <CNPJ>84848484000113</CNPJ>
-            <xNome>DESTINATARIA FICTICIA LTDA</xNome>
-            <end>
-              <endNac>
-                <cMun>3550308</cMun>
-                <CEP>04010000</CEP>
-              </endNac>
-              <xLgr>RUA DA DESTINATARIA</xLgr>
-              <nro>400</nro>
-              <xBairro>VILA MARIANA</xBairro>
-            </end>
-            <email>recepcao@destinataria.example</email>
-          </dest>
           <valores>
             <trib>
               <CST>000</CST>

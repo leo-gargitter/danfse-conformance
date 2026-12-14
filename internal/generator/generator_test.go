@@ -180,8 +180,26 @@ func TestFixtureHomologacao(t *testing.T) {
 		XMLName xml.Name
 		Versao  string `xml:"versao,attr"`
 		Inf     struct {
-			ID    string `xml:"Id,attr"`
-			TpAmb string `xml:"DPS>infDPS>tpAmb"`
+			ID  string `xml:"Id,attr"`
+			DPS struct {
+				InfDPS struct {
+					TpAmb string `xml:"tpAmb"`
+					Toma  struct {
+						CNPJ string `xml:"CNPJ"`
+					} `xml:"toma"`
+					IndDest string `xml:"indDest"`
+					Dest    *struct {
+						CNPJ string `xml:"CNPJ"`
+					} `xml:"dest"`
+					Interm struct {
+						CNPJ string `xml:"CNPJ"`
+					} `xml:"interm"`
+					IBSCBS struct {
+						IndDest *string   `xml:"indDest"`
+						Dest    *struct{} `xml:"dest"`
+					} `xml:"IBSCBS"`
+				} `xml:"infDPS"`
+			} `xml:"DPS"`
 		} `xml:"infNFSe"`
 	}
 	if err := xml.Unmarshal(data, &root); err != nil {
@@ -190,8 +208,8 @@ func TestFixtureHomologacao(t *testing.T) {
 	if root.XMLName.Local != "NFSe" || root.Versao != "1.01" {
 		t.Errorf("raiz inesperada: %q versao=%q", root.XMLName.Local, root.Versao)
 	}
-	if root.Inf.TpAmb != "2" {
-		t.Errorf("tpAmb = %q, esperado 2 (homologação)", root.Inf.TpAmb)
+	if root.Inf.DPS.InfDPS.TpAmb != "2" {
+		t.Errorf("tpAmb = %q, esperado 2 (homologação)", root.Inf.DPS.InfDPS.TpAmb)
 	}
 	digits := 0
 	for _, r := range root.Inf.ID {
@@ -202,13 +220,34 @@ func TestFixtureHomologacao(t *testing.T) {
 	if digits != 50 {
 		t.Errorf("Id com %d dígitos, esperado 50: %s", digits, root.Inf.ID)
 	}
+	dps := root.Inf.DPS.InfDPS
+	if dps.IndDest != "1" {
+		t.Errorf("indDest = %q, esperado 1 com destinatário diferente do tomador", dps.IndDest)
+	}
+	if dps.Dest == nil {
+		t.Fatal("fixture sem grupo dest na raiz de infDPS")
+	}
+	if dps.Dest.CNPJ == dps.Toma.CNPJ {
+		t.Errorf("dest.CNPJ = %q, deve diferir do tomador", dps.Dest.CNPJ)
+	}
+	if dps.IBSCBS.IndDest != nil || dps.IBSCBS.Dest != nil {
+		t.Error("indDest/dest não devem ficar dentro de IBSCBS no leiaute vigente")
+	}
+
 	text := string(data)
 	for _, tag := range []string{
-		"<emit>", "<toma>", "<interm>", "<dest>", "<serv>",
+		"<emit>", "<toma>", "<indDest>1</indDest>", "<dest>", "<interm>", "<serv>",
 		"<tribMun>", "<tribFed>", "<IBSCBS>", "<valores>",
 	} {
 		if !strings.Contains(text, tag) {
 			t.Errorf("fixture sem bloco %s", tag)
 		}
+	}
+	idxToma := strings.Index(text, "<toma>")
+	idxIndDest := strings.Index(text, "<indDest>")
+	idxDest := strings.Index(text, "<dest>")
+	idxInterm := strings.Index(text, "<interm>")
+	if !(idxToma < idxIndDest && idxIndDest < idxDest && idxDest < idxInterm) {
+		t.Error("ordem esperada em infDPS: toma, indDest, dest, interm")
 	}
 }
