@@ -377,3 +377,14 @@ func TestR011AccessKeyBlock(t *testing.T) {
 		qrURLPrefix, testChave, testChave)})
 	assertStatus(t, r.Evaluate(urlInRunAndPrintedKeyInAnother, testXML("2")), report.StatusPass)
 }
+
+func TestR006HeaderPhrasesSplitAcrossRuns(t *testing.T) {
+	r := ruleByID(t, "R-006")
+	res := fontResource("ABCDEF+Arial-BoldMT")
+	content := strings.Join([]string{
+		"BT /F1 9 Tf 20 810 Td (DANFSe) Tj (v2.0) Tj ET",
+		"BT /F1 9 Tf 20 798 Td (Documento Auxiliar) Tj (da NFS-e) Tj ET",
+	}, "\n")
+	doc := buildTestDoc(t, testPage{resources: res, content: content})
+	assertStatus(t, r.Evaluate(doc, nil), report.StatusPass)
+}
