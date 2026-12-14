@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/zlib"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -289,6 +290,43 @@ func TestR010TestEnvironmentWarning(t *testing.T) {
 
 	noXML := buildTestDoc(t, testPage{resources: res, content: ""})
 	assertStatus(t, r.Evaluate(noXML, nil), report.StatusSkip)
+}
+
+func TestM5WithHomologacaoFixture(t *testing.T) {
+	xmlData, err := os.ReadFile("../../fixtures/homologacao.xml")
+	if err != nil {
+		t.Fatalf("lendo fixture de homologação: %v", err)
+	}
+	chave, ok := extractChaveAcesso(xmlData)
+	if !ok {
+		t.Fatal("fixture de homologação sem chave de acesso válida")
+	}
+	tpAmb, ok := parseTpAmb(xmlData)
+	if !ok || tpAmb != "2" {
+		t.Fatalf("fixture de homologação com tpAmb = %q, esperado 2", tpAmb)
+	}
+
+	r9 := ruleByID(t, "R-009")
+	qrDoc := buildRasterQRDoc(t, qrURLPrefix+chave)
+	assertStatus(t, r9.Evaluate(qrDoc, xmlData), report.StatusPass)
+
+	r10 := ruleByID(t, "R-010")
+	warnDoc := buildTestDoc(t, testPage{
+		resources: fontResource("Arial-BoldMT"),
+		content:   "1 0 0 rg\nBT /F1 9 Tf 20 780 Td (NFS-e SEM VALIDADE JURIDICA) Tj ET",
+	})
+	assertStatus(t, r10.Evaluate(warnDoc, xmlData), report.StatusPass)
+
+	r11 := ruleByID(t, "R-011")
+	keyDoc := buildTestDoc(t, testPage{
+		content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (Chave de acesso: %s) Tj ET", chave),
+	})
+	assertStatus(t, r11.Evaluate(keyDoc, xmlData), report.StatusPass)
+
+	wrongKeyDoc := buildTestDoc(t, testPage{
+		content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (%s) Tj ET", chave[:49]+"9"),
+	})
+	assertStatus(t, r11.Evaluate(wrongKeyDoc, xmlData), report.StatusFail)
 }
 
 func TestR011AccessKeyBlock(t *testing.T) {
