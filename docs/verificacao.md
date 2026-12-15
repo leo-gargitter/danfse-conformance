@@ -14,8 +14,9 @@ test -z "$(gofmt -l .)"
 go run ./cmd/danfse-conformidade version
 go run ./cmd/danfse-conformidade rules --json
 
-# confirma que o marco M9 está concluído
+# confirma que os marcos M9 e DONE-1.02 estão concluídos
 grep -q '^- \[x\] M9' NEXT.md
+grep -q '^- \[x\] DONE-1.02' NEXT.md
 ```
 
 Saídas esperadas:
@@ -27,7 +28,8 @@ Saídas esperadas:
 O catálogo completo de regras está em [`regras.md`](regras.md) e as notas da
 publicação em [`release-v0.1.0.md`](release-v0.1.0.md). A entrega e a verificação
 final do marco M9 estão em [`m9-entrega.md`](m9-entrega.md) e
-[`m9-verificacao-final.md`](m9-verificacao-final.md).
+[`m9-verificacao-final.md`](m9-verificacao-final.md). O fechamento da NT 008 v1.02
+está consolidado em [`done-1.02-relatorio.md`](done-1.02-relatorio.md).
 
 ## Publicação da tag
 
@@ -79,7 +81,9 @@ O relatório `/tmp/mutado.json` deve conter todas as regras avaliadas (sem `SKIP
 Verificado em 15/12/2026: os quatro critérios de aceite (`go build ./...`,
 `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) e a
 conferência adicional (`gofmt -l .`, `version` e `rules --json`) passaram com código de
-saída `0`, com o marco M9 marcado como concluído em `NEXT.md`.
+saída `0`, com o marco M9 marcado como concluído em `NEXT.md`. O fechamento do
+DONE-1.02 também passou em `go build ./...`, `go vet ./...`,
+`go test -count=1 ./...` e `grep -q '^- \[x\] DONE-1.02' NEXT.md`.
 
 A revalidação em worktree isolado (15/12/2026) repetiu os quatro critérios de aceite e a
 conferência adicional, novamente com todos os resultados verdes e o marco M9 concluído.
