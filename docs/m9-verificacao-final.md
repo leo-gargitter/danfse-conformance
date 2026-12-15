@@ -30,6 +30,7 @@ go run ./cmd/danfse-conformidade rules --json
 - `CHANGELOG.md` registra a versão `v0.1.0`.
 - `.github/workflows/release.yml` e `.goreleaser.yaml` geram os seis artefatos
   (Linux/macOS/Windows em `amd64` e `arm64`) e `checksums.txt` a partir da tag `v*`.
+- [`docs/m9-entrega.md`](m9-entrega.md) referencia esta verificação final.
 
 ## Publicação manual da tag
 
