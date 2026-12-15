@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
@@ -34,6 +35,26 @@ func TestM5EdgeCases(t *testing.T) {
 			testChave[30:40] + " " + testChave[40:]
 		doc := buildTestDoc(t, testPage{
 			content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (Chave: %s) Tj ET", grouped),
+		})
+		assertStatus(t, ruleByID(t, "R-011").Evaluate(doc, testXML("2")), report.StatusPass)
+	})
+
+	t.Run("R-011 key split into distant blocks rejected", func(t *testing.T) {
+		doc := buildTestDoc(t, testPage{
+			content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (%s) Tj ET\nBT /F1 7 Tf 200 700 Td (%s) Tj ET",
+				testChave[:25], testChave[25:]),
+		})
+		res := ruleByID(t, "R-011").Evaluate(doc, testXML("2"))
+		assertStatus(t, res, report.StatusFail)
+		if !strings.Contains(res.Evidence, "bloco único") {
+			t.Errorf("evidência sem bloco único: %s", res.Evidence)
+		}
+	})
+
+	t.Run("R-011 key accepted when sharing line with QR URL", func(t *testing.T) {
+		doc := buildTestDoc(t, testPage{
+			content: fmt.Sprintf("BT /F1 7 Tf 20 700 Td (%s %s) Tj ET",
+				qrURLPrefix+testChave, testChave),
 		})
 		assertStatus(t, ruleByID(t, "R-011").Evaluate(doc, testXML("2")), report.StatusPass)
 	})
