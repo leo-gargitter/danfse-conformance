@@ -95,3 +95,8 @@ saída `0` em todos os comandos:
 Revalidação no worktree `devloop/t20261215T091306-4db27a89` em 15/12/2026: os quatro
 critérios de aceite e as conferências adicionais passaram novamente, e a tag anotada
 `v0.1.0` está presente localmente.
+
+Revalidação final no worktree `devloop/t20261215T091447-b9114b9a` em 15/12/2026: os
+quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...`
+e `grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version`
+e `rules --json`) passaram com código de saída `0`.
