@@ -58,7 +58,8 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
   --xml fixtures/homologacao.xml \
   --pdf /tmp/hom.pdf \
   --nt 1.02 \
-  --report report.json
+  --report report.json \
+  --html relatorio.html
 
 # imprime o relatório em JSON na saída padrão
 ./danfse-conformidade check --xml nota.xml --generator URL --json
@@ -80,6 +81,7 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
 | `--generator URL\|BIN` | URL `http(s)` do gerador ou executável local (obrigatório se `--pdf` não for dado) |
 | `--pdf F` | valida um PDF DANFSe já gerado, sem chamar o gerador (mutuamente exclusivo com `--generator`) |
 | `--report F` | grava o relatório JSON em `F` |
+| `--html F` | grava o relatório HTML autocontido em `F` (pode ser usado junto de `--report` e/ou da saída em texto) |
 | `--json` | imprime o relatório JSON na saída padrão |
 | `--stc 0\|1\|2` | situação da NFS-e enviada ao gerador (0 válida, 1 substituída, 2 cancelada) |
 | `--canhoto true\|false` | solicita a inclusão ou não do canhoto |
@@ -106,8 +108,16 @@ curl -X POST -H 'Content-Type: application/xml' \
   --xml fixtures/homologacao.xml \
   --pdf /tmp/hom.pdf \
   --nt 1.02 \
-  --report /tmp/hom.json
+  --report /tmp/hom.json \
+  --html /tmp/hom.html
 ```
+
+O relatório HTML (`--html`) é um único arquivo autocontido, sem JavaScript, fontes ou
+imagens externas, que pode ser aberto diretamente no navegador. Ele traz data, NT aplicada,
+origem do PDF, XML, resumo PASS/FAIL/SKIP, tabela de regras com status colorido e evidência
+escapada, além da versão do binário e dos hashes SHA-256 do PDF e do XML. Se o arquivo não
+puder ser escrito, o comando termina com exit code `2` e uma mensagem de erro clara. Há um
+exemplo real gerado em [`docs/exemplo-relatorio.html`](docs/exemplo-relatorio.html).
 
 ### Modos do gerador
 
