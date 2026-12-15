@@ -137,9 +137,13 @@ A versão `v0.1.0` corresponde a todos os marcos da NT 1.02 concluídos. O workf
 quando uma tag `v*` é publicada:
 
 ```bash
-git tag -a v0.1.0 -m "release v0.1.0"
+# valida build/vet/test/lint e cria a tag anotada v0.1.0
+task release
 git push origin v0.1.0
 ```
+
+Sem Taskfile, crie a tag manualmente com
+`git tag -a v0.1.0 -m "release v0.1.0"`.
 
 ## Versões
 
