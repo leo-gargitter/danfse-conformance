@@ -138,12 +138,25 @@ func TestCheckRejectsInvalidFlags(t *testing.T) {
 	cases := [][]string{
 		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--stc", "9"},
 		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--canhoto", "talvez"},
-		{"check", "--xml", filepath.Join("..", "..", "fixtures", "nao-existe.xml"), "--generator", "http://127.0.0.1:8080", "--canhoto", "talvez"},
 	}
 	for _, args := range cases {
 		var out, errBuf bytes.Buffer
 		if code := run(args, &out, &errBuf); code != 2 {
 			t.Errorf("%v: código = %d, esperado 2; stderr = %s", args, code, errBuf.String())
 		}
+	}
+}
+
+func TestCheckRejectsMissingXML(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", filepath.Join("..", "..", "fixtures", "nao-existe.xml"),
+		"--generator", "http://127.0.0.1:8080",
+	}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(errBuf.String(), "XML") {
+		t.Errorf("stderr deveria indicar falha de leitura do XML: %s", errBuf.String())
 	}
 }
