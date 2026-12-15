@@ -101,6 +101,15 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "erro: --stc inválido: %q (use 0, 1 ou 2)\n", *stc)
 		return 2
 	}
+	opts := generator.Options{STC: *stc}
+	if *canhoto != "" {
+		b, err := strconv.ParseBool(*canhoto)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: --canhoto inválido: %q (use true ou false)\n", *canhoto)
+			return 2
+		}
+		opts.Canhoto = &b
+	}
 	xmlData, err := os.ReadFile(*xmlPath)
 	if err != nil {
 		fmt.Fprintf(stderr, "erro: XML inacessível: %v\n", err)
@@ -110,15 +119,6 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stderr, "erro: gerador inválido: %v\n", err)
 		return 2
-	}
-	opts := generator.Options{STC: *stc}
-	if *canhoto != "" {
-		b, err := strconv.ParseBool(*canhoto)
-		if err != nil {
-			fmt.Fprintf(stderr, "erro: --canhoto inválido: %q (use true ou false)\n", *canhoto)
-			return 2
-		}
-		opts.Canhoto = &b
 	}
 
 	res, err := runner.Run(context.Background(), runner.Config{
