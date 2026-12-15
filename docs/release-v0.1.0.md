@@ -8,7 +8,7 @@ catálogo completo de regras (`R-001` a `R-018`).
 - Binários estáticos (`CGO_ENABLED=0`) para `linux`, `darwin` e `windows`, em `amd64` e
   `arm64`, publicados pelo workflow `.github/workflows/release.yml` com GoReleaser
   (`.goreleaser.yaml`), com a versão da tag injetada em `main.Version`.
-- `checksums.txt` com SHA-256 de cada arquivo `.tar.gz`/`.zip`.
+- `checksums.txt` com SHA-256 de cada arquivo `.tar.gz` (Linux/macOS) ou `.zip` (Windows).
 - CLI com os comandos `check`, `rules` e `version`, além das flags `--stc`, `--canhoto`,
   `--report` e `--json`.
 - Documentação de uso no `README.md` e catálogo detalhado em `docs/regras.md`.
