@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"text/tabwriter"
 
 	"github.com/leo-gargitter/danfse-conformidade/internal/generator"
@@ -15,13 +16,15 @@ import (
 	"github.com/leo-gargitter/danfse-conformidade/internal/runner"
 )
 
+var Version = "0.1.0"
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "uso: danfse-conformidade <check|rules> [flags]")
+		fmt.Fprintln(stderr, "uso: danfse-conformidade <check|rules|version> [flags]")
 		return 2
 	}
 	switch args[0] {
@@ -29,6 +32,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runCheck(args[1:], stdout, stderr)
 	case "rules":
 		return runRules(args[1:], stdout, stderr)
+	case "version", "--version", "-version":
+		fmt.Fprintf(stdout, "danfse-conformidade %s\n", Version)
+		return 0
 	default:
 		fmt.Fprintf(stderr, "comando desconhecido: %s\n", args[0])
 		return 2
@@ -75,9 +81,11 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	xmlPath := fs.String("xml", "", "caminho do XML da NFS-e")
-	generatorURL := fs.String("generator", "", "URL do gerador do DANFSe")
+	generatorTarget := fs.String("generator", "", "URL do gerador do DANFSe (http/https) ou caminho de executável local")
 	reportPath := fs.String("report", "", "caminho do relatório JSON de saída")
 	asJSON := fs.Bool("json", false, "imprime o relatório em JSON na saída padrão")
+	stc := fs.String("stc", "", "situação da NFS-e: 0 válida, 1 substituída ou 2 cancelada")
+	canhoto := fs.String("canhoto", "", "inclui o canhoto no DANFSe: true ou false")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -85,8 +93,12 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "erro: --xml é obrigatório")
 		return 2
 	}
-	if *generatorURL == "" {
+	if *generatorTarget == "" {
 		fmt.Fprintln(stderr, "erro: --generator é obrigatório")
+		return 2
+	}
+	if *stc != "" && *stc != "0" && *stc != "1" && *stc != "2" {
+		fmt.Fprintf(stderr, "erro: --stc inválido: %q (use 0, 1 ou 2)\n", *stc)
 		return 2
 	}
 	xmlData, err := os.ReadFile(*xmlPath)
@@ -94,22 +106,32 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "erro: XML inacessível: %v\n", err)
 		return 2
 	}
-	gen, err := generator.New(*generatorURL)
+	gen, err := generator.New(*generatorTarget)
 	if err != nil {
 		fmt.Fprintf(stderr, "erro: gerador inválido: %v\n", err)
 		return 2
+	}
+	opts := generator.Options{STC: *stc}
+	if *canhoto != "" {
+		b, err := strconv.ParseBool(*canhoto)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: --canhoto inválido: %q (use true ou false)\n", *canhoto)
+			return 2
+		}
+		opts.Canhoto = &b
 	}
 
 	res, err := runner.Run(context.Background(), runner.Config{
 		XMLPath:   *xmlPath,
 		Generator: gen,
+		Options:   opts,
 	})
 	if err != nil {
 		fmt.Fprintf(stderr, "erro: %v\n", err)
 		return 2
 	}
 
-	rep := report.New(*xmlPath, *generatorURL)
+	rep := report.New(*xmlPath, *generatorTarget)
 	doc, parseErr := pdf.Parse(res.PDF)
 	for _, r := range rules.Catalog() {
 		if parseErr != nil {

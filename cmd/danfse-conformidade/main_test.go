@@ -30,6 +30,18 @@ func TestRulesCommandJSON(t *testing.T) {
 	}
 }
 
+func TestVersionCommand(t *testing.T) {
+	for _, args := range [][]string{{"version"}, {"--version"}, {"-version"}} {
+		var out, errBuf bytes.Buffer
+		if code := run(args, &out, &errBuf); code != 0 {
+			t.Fatalf("%v: código = %d, stderr = %s", args, code, errBuf.String())
+		}
+		if !strings.Contains(out.String(), "danfse-conformidade "+Version) {
+			t.Errorf("%v: saída inesperada: %s", args, out.String())
+		}
+	}
+}
+
 func TestCheckRequiresFlags(t *testing.T) {
 	var out, errBuf bytes.Buffer
 	if code := run([]string{"check"}, &out, &errBuf); code != 2 {
@@ -79,7 +91,58 @@ func TestCheckWritesReport(t *testing.T) {
 	if !strings.Contains(report, `"status": "FAIL"`) || strings.Contains(report, `"status": "SKIP"`) {
 		t.Errorf("relatório deveria avaliar as regras:\n%s", report)
 	}
-	if !strings.Contains(out.String(), "FAIL") || strings.Contains(out.String(), "SKIP R-") {
-		t.Errorf("saída inesperada:\n%s", out.String())
+	if !strings.Contains(report, `"id": "R-018"`) || !strings.Contains(report, `"R-018"`) {
+		t.Errorf("relatório deveria conter R-018:\n%s", report)
+	}
+	if !strings.Contains(out.String(), "FAIL R-018") {
+		t.Errorf("saída deveria apontar R-018 FAIL:\n%s", out.String())
+	}
+}
+
+func TestCheckFlagsAndRequest(t *testing.T) {
+	pdfData, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var gotQuery, gotContentType string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotQuery = r.URL.RawQuery
+		gotContentType = r.Header.Get("Content-Type")
+		w.Header().Set("Content-Type", "application/pdf")
+		_, _ = w.Write(pdfData)
+	}))
+	defer srv.Close()
+
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", xmlPath, "--generator", srv.URL,
+		"--stc", "1", "--canhoto", "false", "--json",
+	}, &out, &errBuf)
+	if code != 1 {
+		t.Fatalf("código = %d, stderr = %s", code, errBuf.String())
+	}
+	if gotContentType != "application/xml" {
+		t.Errorf("content-type = %q", gotContentType)
+	}
+	if gotQuery != "canhoto=false&stc=1" {
+		t.Errorf("query = %q", gotQuery)
+	}
+	if !strings.Contains(out.String(), `"schema_version"`) {
+		t.Errorf("saída JSON inesperada:\n%s", out.String())
+	}
+}
+
+func TestCheckRejectsInvalidFlags(t *testing.T) {
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	cases := [][]string{
+		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--stc", "9"},
+		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--canhoto", "talvez"},
+	}
+	for _, args := range cases {
+		var out, errBuf bytes.Buffer
+		if code := run(args, &out, &errBuf); code != 2 {
+			t.Errorf("%v: código = %d, esperado 2; stderr = %s", args, code, errBuf.String())
+		}
 	}
 }
