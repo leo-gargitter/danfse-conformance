@@ -15,6 +15,7 @@ Versão atual: **v0.1.0** (NT 008 v1.02).
 
 - Go 1.26+ para compilar a partir do código-fonte.
 - Nenhuma dependência externa em tempo de execução; o binário é estático (`CGO_ENABLED=0`).
+- Acesso de rede apenas para o gerador configurado (ou nenhum, no modo subprocesso).
 
 ## Instalação
 
