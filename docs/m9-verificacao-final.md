@@ -46,6 +46,17 @@ A task `release` recusa criar a tag se `v0.1.0` já existir localmente.
 Para reproduzir a verificação de um PDF mutado e confirmar o exit code `1` com a regra
 `R-018` apontada, siga o exemplo de `fixtures/mutado_r018.pdf` descrito no `README.md`.
 
+## Checklist de entrega do M9
+
+- [x] `README.md` com instalação, uso da CLI, modos do gerador, relatório, exit codes e
+  referências da release.
+- [x] `docs/regras.md` com o catálogo completo `R-001` a `R-018` e a seção da NT 008 v1.02.
+- [x] `CHANGELOG.md` e `docs/release-v0.1.0.md` descrevem a versão `v0.1.0`.
+- [x] `.github/workflows/release.yml`, `.goreleaser.yaml` e `Taskfile.yml` configuram a
+  publicação dos binários estáticos e dos checksums da release.
+- [x] `NEXT.md` marca o marco M9 como concluído.
+- [x] Critérios de aceite (`build`, `vet`, `test` e `grep`) verdes.
+
 ## Resultado da verificação (2026-12-15)
 
 Os quatro critérios de aceite foram executados e passaram com código de saída `0`:
