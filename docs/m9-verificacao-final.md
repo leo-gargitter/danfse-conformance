@@ -73,3 +73,7 @@ exposto pela CLI. Os links locais dos documentos do M9 resolvem.
 
 A revalidação final no worktree de entrega repetiu os quatro critérios de aceite e a
 conferência de `gofmt`, `version` e `rules --json`, mantendo todos os resultados verdes.
+
+A entrega consolidada do M9 sobre a base atual repete os mesmos critérios de aceite, com
+`NEXT.md` marcando o marco como concluído e a documentação da release v0.1.0 alinhada ao
+binário `danfse-conformidade`.
