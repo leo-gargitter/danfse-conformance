@@ -71,15 +71,7 @@ O teste `TestReleaseBuildMatchesGoReleaserConfig` compila o binário com as mesm
 `ldflags` do `.goreleaser.yaml`, confere a versão injetada e valida o catálogo completo
 exposto pela CLI. Os links locais dos documentos do M9 resolvem.
 
-A entrega foi revalidada no branch de trabalho antes do merge: os mesmos quatro comandos
+A entrega foi revalidada no branch final antes do merge: os mesmos quatro comandos
 (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e o `grep` em `NEXT.md`)
 passaram novamente com código de saída `0`, assim como a conferência adicional
 (`gofmt -l .`, `version` e `rules --json`).
-
-Revalidação no worktree `devloop/t20261215T085419-f9a62bbd` (15/12/2026): após alinhar o branch com a `main`, os quatro critérios de aceite e a conferência adicional (`gofmt`, `version`, `rules --json`) passaram novamente.
-
-Revalidação no worktree `devloop/t20261215T085619-9fc7ba23` (15/12/2026): `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md` passaram com a documentação e a release `v0.1.0` já integradas à `main`.
-
-Revalidação no worktree `devloop/t20261215T085900-aa3962ab` (15/12/2026): branch realinhado à `origin/main` e os quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram novamente.
-
-Revalidação no worktree `devloop/t20261215T090101-13ce1e42` (15/12/2026): branch realinhado à `origin/main` e os quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram novamente.
