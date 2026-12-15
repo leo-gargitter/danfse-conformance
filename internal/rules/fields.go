@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
+	"github.com/leo-gargitter/danfse-conformidade/internal/pdf"
 )
 
 type xmlNode struct {

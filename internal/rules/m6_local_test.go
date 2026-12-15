@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/report"
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
 const m6LocalTypographyResources = `<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >> >> >>`

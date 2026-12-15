@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
+	"github.com/leo-gargitter/danfse-conformidade/internal/pdf"
 )
 
 // positionTolCm é a tolerância de posição (em cm) para os campos da tabela 2.4.5.

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
-	"github.com/leo-gargitter/danfse-conformance/internal/report"
+	"github.com/leo-gargitter/danfse-conformidade/internal/pdf"
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
 func TestM5EdgeCases(t *testing.T) {

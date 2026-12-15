@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/report"
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
 const m6BaseResources = `<< /Font << /FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >> /FL << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >> /FLR << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >> /FC << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >> /FCB << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >> /FCW << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >> >> >>`
