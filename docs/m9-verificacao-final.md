@@ -92,21 +92,5 @@ saída `0` em todos os comandos:
 | `go run ./cmd/danfse-conformidade version` | `danfse-conformidade 0.1.0` |
 | `go run ./cmd/danfse-conformidade rules --json` | 18 regras (`R-001` a `R-018`) |
 
-Revalidação no worktree `devloop/t20261215T091306-4db27a89` em 15/12/2026: os quatro
-critérios de aceite e as conferências adicionais passaram novamente, e a tag anotada
-`v0.1.0` está presente localmente.
-
-Revalidação final no worktree `devloop/t20261215T091447-b9114b9a` em 15/12/2026: os
-quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...`
-e `grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version`
-e `rules --json`) passaram com código de saída `0`.
-
-Revalidação no worktree `devloop/t20261215T092029-9a973bc4` em 15/12/2026: o branch foi
-rebaseado sobre `origin/main` e os quatro critérios de aceite (`go build ./...`,
-`go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram
-com código de saída `0`.
-
-Revalidação no worktree `devloop/t20261215T092210-4fd38abb` em 15/12/2026: o branch foi
-rebaseado sobre `origin/main` e os quatro critérios de aceite (`go build ./...`,
-`go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram
-com código de saída `0`.
+A tag anotada `v0.1.0` está presente localmente e o branch de entrega já está alinhado a
+`origin/main`, que contém a entrega do marco M9.
