@@ -91,3 +91,7 @@ critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...`
 Revalidação final no branch `devloop/t20261215T062823-6ea26d53` (2026-12-15): os quatro
 critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
 `grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
+
+Revalidação final no branch `devloop/t20261215T063144-9f028fbe` (2026-12-15): os quatro
+critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
+`grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
