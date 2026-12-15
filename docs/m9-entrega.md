@@ -2,7 +2,7 @@
 
 O marco M9 consolida a documentação final e a release **v0.1.0** do
 `danfse-conformidade`, cobrindo o catálogo completo da NT 008 v1.02
-(`R-001` a `R-018`).
+(`R-001` a `R-018`). A release é publicada a partir da tag anotada `v0.1.0`.
 
 ## Documentação publicada
 
