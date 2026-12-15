@@ -197,5 +197,6 @@ sha256sum -c checksums.txt --ignore-missing
 - [`docs/verificacao.md`](docs/verificacao.md) — roteiro de verificação da release.
 - [`docs/m9-entrega.md`](docs/m9-entrega.md) — entrega do marco M9.
 - [`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md) — verificação final do marco M9.
+- [`docs/done-1.02.md`](docs/done-1.02.md) — relatório completo do marco DONE-1.02.
 - [`docs/nt-008-se-cgnfse-danfse-v1-02.pdf`](docs/nt-008-se-cgnfse-danfse-v1-02.pdf) — Nota Técnica Nº 008 v1.02, base da v0.1.0.
 - [`docs/nt-008-se-cgnfse-danfse-v1-03.pdf`](docs/nt-008-se-cgnfse-danfse-v1-03.pdf) — Nota Técnica Nº 008 v1.03, alvo dos marcos M10–M13.
