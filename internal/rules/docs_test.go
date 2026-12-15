@@ -75,17 +75,32 @@ func TestReleaseWorkflowV010(t *testing.T) {
 	for _, want := range []string{
 		"tags:",
 		"v*",
+		"goreleaser/goreleaser-action",
+		"args: release --clean",
+		"GITHUB_TOKEN",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("release.yml sem %q", want)
+		}
+	}
+
+	cfg, err := os.ReadFile("../../.goreleaser.yaml")
+	if err != nil {
+		t.Fatalf("lendo .goreleaser.yaml: %v", err)
+	}
+	config := string(cfg)
+	for _, want := range []string{
 		"CGO_ENABLED=0",
+		"-X main.Version={{ .Version }}",
 		"linux",
 		"darwin",
 		"windows",
 		"amd64",
 		"arm64",
 		"checksums.txt",
-		"gh release create",
 	} {
-		if !strings.Contains(content, want) {
-			t.Errorf("release.yml sem %q", want)
+		if !strings.Contains(config, want) {
+			t.Errorf(".goreleaser.yaml sem %q", want)
 		}
 	}
 }

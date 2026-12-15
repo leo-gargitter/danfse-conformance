@@ -9,77 +9,20 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - goos: linux
-            goarch: amd64
-          - goos: linux
-            goarch: arm64
-          - goos: darwin
-            goarch: amd64
-          - goos: darwin
-            goarch: arm64
-          - goos: windows
-            goarch: amd64
-          - goos: windows
-            goarch: arm64
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build and package
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          ext=""
-          if [ "${GOOS}" = "windows" ]; then
-            ext=".exe"
-          fi
-          out="danfse-conformidade${ext}"
-          mkdir -p dist pkgtmp
-          CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
-            go build -trimpath \
-            -ldflags "-s -w -X main.Version=${version}" \
-            -o "pkgtmp/${out}" ./cmd/danfse-conformidade
-          if [ "${GOOS}" = "windows" ]; then
-            (cd pkgtmp && zip "../dist/danfse-conformidade_${version}_${GOOS}_${GOARCH}.zip" "${out}")
-          else
-            tar -czf "dist/danfse-conformidade_${version}_${GOOS}_${GOARCH}.tar.gz" -C pkgtmp "${out}"
-          fi
-        env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-      - uses: actions/upload-artifact@v4
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@v6
         with:
-          name: danfse-conformidade-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: dist/*
-          if-no-files-found: error
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-      - name: Checksums
-        run: |
-          set -euo pipefail
-          cd artifacts
-          sha256sum *.tar.gz *.zip > checksums.txt
-      - name: Publish GitHub Release
+          distribution: goreleaser
+          version: latest
+          args: release --clean
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release create "${GITHUB_REF_NAME}" artifacts/* \
-            --title "danfse-conformidade ${GITHUB_REF_NAME}" \
-            --generate-notes
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

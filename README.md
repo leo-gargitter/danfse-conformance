@@ -141,7 +141,8 @@ Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`). O CI em
 
 A versão `v0.1.0` corresponde a todos os marcos da NT 1.02 concluídos; o conteúdo e a
 verificação da release estão em [`docs/release-v0.1.0.md`](docs/release-v0.1.0.md). O workflow
-`.github/workflows/release.yml` compila binários estáticos (`CGO_ENABLED=0`) para
+`.github/workflows/release.yml` usa o GoReleaser com a configuração `.goreleaser.yaml`, que
+injeta a versão da tag em `main.Version` e compila binários estáticos (`CGO_ENABLED=0`) para
 `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64` e
 `windows/arm64`, gera `checksums.txt` (SHA-256) e publica os artefatos na GitHub Release
 quando uma tag `v*` é publicada:
