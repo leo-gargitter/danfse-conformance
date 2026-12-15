@@ -97,3 +97,12 @@ OK
 
 O relatório `rules --json` lista `R-001` a `R-018` com `schema_version` `1`, e a tag
 anotada `v0.1.0` está presente no repositório local.
+
+## Re-verificação na branch do devloop
+
+Os quatro critérios de aceite foram executados novamente a partir da raiz do repositório
+sobre o estado atual de `main` (já com a entrega do M9 integrada), todos com código de
+saída `0`: `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
+`grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `gofmt -l .` sem
+pendências, `version` imprimindo `danfse-conformidade 0.1.0` e a tag anotada `v0.1.0`
+presente no repositório.
