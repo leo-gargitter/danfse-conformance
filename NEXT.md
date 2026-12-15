@@ -14,7 +14,7 @@
 ## NT 1.03 (02/12/2026) — começar somente após DONE-1.02
 
 - [x] M10 — perfil de versão: `--nt 1.02|1.03` (default 1.03), cabeçalho "DANFSe v2.1" na 1.03 vs "DANFSe v2.0" na 1.02 [NT 2.4.3]
-- [ ] M11 — bloco "Dados do Simples Nacional" (2.1.11 na 1.03, com renumeração 2.1.12 Valor Total, 2.1.13 Infos Complementares, 2.1.14 Canhoto) e supressão 2.3.3 quando opSimpNac=1
+- [x] M11 — bloco "Dados do Simples Nacional" (2.1.11 na 1.03, com renumeração 2.1.12 Valor Total, 2.1.13 Infos Complementares, 2.1.14 Canhoto) e supressão 2.3.3 quando opSimpNac=1
 - [ ] M12 — DANFSe Especial (seção 3: 3.1 campos, 3.2 formulário, 3.3 supressões, 3.4 fontes) e Anexo II
 - [ ] M13 — fixtures e testes das duas versões (1.02 e 1.03); `docs/regras.md` por versão; relatório declara a versão da NT aplicada
 - [ ] DONE-1.03 — os dois perfis verdes e documentados

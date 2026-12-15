@@ -97,7 +97,7 @@ func TestR015RequiredFields(t *testing.T) {
 	}
 
 	// Sem destinatário/intermediário no XML, esses blocos podem ser suprimidos.
-	minimalXML := []byte(`<NFSe><infNFSe><emit><CNPJ>1</CNPJ></emit></infNFSe></NFSe>`)
+	minimalXML := []byte(`<NFSe><infNFSe><emit><CNPJ>1</CNPJ></emit><DPS><infDPS><prest><regTrib><opSimpNac>1</opSimpNac></regTrib></prest></infDPS></DPS></infNFSe></NFSe>`)
 	var onlyRequired []string
 	for _, line := range r015PassLines() {
 		switch line {
@@ -112,7 +112,7 @@ func TestR015RequiredFields(t *testing.T) {
 
 func TestR016Suppressions(t *testing.T) {
 	r := ruleByID(t, "R-016")
-	noOptionalXML := []byte(`<NFSe><infNFSe><emit><CNPJ>1</CNPJ></emit></infNFSe></NFSe>`)
+	noOptionalXML := []byte(`<NFSe><infNFSe><emit><CNPJ>1</CNPJ></emit><DPS><infDPS><prest><regTrib><opSimpNac>1</opSimpNac></regTrib></prest></infDPS></DPS></infNFSe></NFSe>`)
 
 	okLines := []string{
 		"DESTINATARIO",
@@ -137,7 +137,7 @@ func TestR016Suppressions(t *testing.T) {
 		t.Errorf("evidência sem bloco suprimido: %s", res.Evidence)
 	}
 
-	withIntermXML := []byte(`<NFSe><infNFSe><interm><CNPJ>73737373000113</CNPJ><xNome>INTERMEDIARIA FICTICIA LTDA</xNome></interm></infNFSe></NFSe>`)
+	withIntermXML := []byte(`<NFSe><infNFSe><DPS><infDPS><prest><regTrib><opSimpNac>1</opSimpNac></regTrib></prest></infDPS></DPS><interm><CNPJ>73737373000113</CNPJ><xNome>INTERMEDIARIA FICTICIA LTDA</xNome></interm></infNFSe></NFSe>`)
 	withoutInterm := buildTestDoc(t, testPage{content: linesContent([]string{
 		"DESTINATARIO",
 		"NAO INFORMADO",

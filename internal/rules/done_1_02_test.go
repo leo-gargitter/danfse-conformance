@@ -59,7 +59,7 @@ func TestDone102NextMarkers(t *testing.T) {
 			t.Errorf("NEXT.md ainda tem %s pendente", m)
 		}
 	}
-	for _, m := range []string{"M11", "M12", "M13"} {
+	for _, m := range []string{"M12", "M13"} {
 		if !strings.Contains(content, "- [ ] "+m+" ") {
 			t.Errorf("NEXT.md não mantém %s pendente", m)
 		}
