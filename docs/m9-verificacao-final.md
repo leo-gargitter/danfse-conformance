@@ -75,3 +75,19 @@ A entrega foi revalidada no branch final antes do merge: os mesmos quatro comand
 (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e o `grep` em `NEXT.md`)
 passaram novamente com código de saída `0`, assim como a conferência adicional
 (`gofmt -l .`, `version` e `rules --json`).
+
+## Revalidação independente do worktree
+
+Antes do merge do branch de trabalho, os critérios de aceite e as conferências
+adicionais foram executados novamente a partir da raiz do repositório, com código de
+saída `0` em todos os comandos:
+
+| Verificação | Resultado |
+|---|---|
+| `go build ./...` | passou |
+| `go vet ./...` | passou |
+| `go test -count=1 ./...` | todos os pacotes verdes |
+| `grep -q '^- \[x\] M9' NEXT.md` | passou |
+| `test -z "$(gofmt -l .)"` | passou |
+| `go run ./cmd/danfse-conformidade version` | `danfse-conformidade 0.1.0` |
+| `go run ./cmd/danfse-conformidade rules --json` | 18 regras (`R-001` a `R-018`) |
