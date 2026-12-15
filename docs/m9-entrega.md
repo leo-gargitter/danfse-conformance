@@ -44,3 +44,6 @@ Verificação executada na entrega: `go build ./...`, `go vet ./...` e
 
 Revalidado sobre a branch `main` atual: build, vet, testes e a marcação de `M9`
 em `NEXT.md` permanecem conformes.
+
+Revalidação final em 15/12/2026: `gofmt`, build, vet, testes e a marcação de `M9`
+em `NEXT.md` conferidos no branch de entrega, sem alterações pendentes.
