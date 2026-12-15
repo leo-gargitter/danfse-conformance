@@ -106,3 +106,11 @@ saída `0`: `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
 `grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `gofmt -l .` sem
 pendências, `version` imprimindo `danfse-conformidade 0.1.0` e a tag anotada `v0.1.0`
 presente no repositório.
+
+## Confirmação final da entrega M9
+
+A branch de trabalho foi alinhada à `main` vigente (com a entrega do M9 já integrada) e os
+critérios de aceite foram reexecutados: `go build ./...`, `go vet ./...`,
+`go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`, todos com código de saída `0`.
+A documentação final (`README.md`, `docs/regras.md`, `docs/release-v0.1.0.md`,
+`docs/verificacao.md` e `docs/m9-entrega.md`) permanece consistente com a release `v0.1.0`.
