@@ -105,3 +105,8 @@ Revalidação no worktree `devloop/t20261215T092029-9a973bc4` em 15/12/2026: o b
 rebaseado sobre `origin/main` e os quatro critérios de aceite (`go build ./...`,
 `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram
 com código de saída `0`.
+
+Revalidação no worktree `devloop/t20261215T092210-4fd38abb` em 15/12/2026: o branch foi
+rebaseado sobre `origin/main` e os quatro critérios de aceite (`go build ./...`,
+`go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram
+com código de saída `0`.
