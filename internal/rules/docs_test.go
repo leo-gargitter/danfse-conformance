@@ -165,6 +165,21 @@ func TestReleaseNotesV010(t *testing.T) {
 	}
 }
 
+func TestREADMEDocumentsMutatedFailure(t *testing.T) {
+	content := mustReadFile(t, "../../README.md")
+	for _, want := range []string{
+		"mutado_r018.pdf",
+		"/tmp/gerador-mutado.sh",
+		"--report mutado.json",
+		"R-018 FAIL",
+		"echo $?  # 1",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("README.md sem %q", want)
+		}
+	}
+}
+
 func mustReadFile(t *testing.T, path string) string {
 	t.Helper()
 	data, err := os.ReadFile(path)
