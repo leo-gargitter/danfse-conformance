@@ -18,3 +18,9 @@
 - [x] M12 — DANFSe Especial (seção 3: 3.1 campos, 3.2 formulário, 3.3 supressões, 3.4 fontes) e Anexo II
 - [x] M13 — fixtures e testes das duas versões (1.02 e 1.03); `docs/regras.md` por versão; relatório declara a versão da NT aplicada
 - [x] DONE-1.03 — os dois perfis verdes e documentados
+
+## Revisão de cobertura da NT 1.03 (gap analysis de 15/12/2026)
+
+- [ ] M14 — regras de rótulo/valor da 1.03: "Total de Ajustes (Deduções/Reduções)" no bloco ISSQN (2.1.8), "Ajustes da Base de Cálculo" impresso sem sinal algébrico (2.1.10), PIS/Cofins de apuração própria só até competência 2026 e retidas somadas em "Contribuições Sociais – Retidas" (2.1.9), "OPERAÇÃO NÃO SUJEITA AO ISSQN" quando não sujeito (2.1.8), ordem fixa das informações complementares com "Inf. Imóvel - CIB/CEP" e "Insc. Imob." e "Alíquota no Simples Nacional" nos tributos aproximados (2.1.13), valor líquido quando não há grupo IBS/CBS (2.1.12)
+- [ ] M15 — regras de dados do prestador/serviço da 1.03: regime de apuração IBS/CBS no Simples no bloco Prestador (2.1.3, tag regApIBSCBSSN) e descrição do código da atividade do Simples no bloco Serviço (2.1.7, tag cAtvSN), ambos suprimíveis se ausentes
+- [ ] DONE-1.03-REV — revisão de cobertura verde nas duas versões
