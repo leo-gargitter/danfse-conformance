@@ -1,0 +1,674 @@
+package rules
+
+import (
+	"bytes"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/leo-gargitter/danfse-conformance/internal/pdf"
+)
+
+type xmlNode struct {
+	tag      string
+	attrs    map[string]string
+	text     string
+	children []*xmlNode
+}
+
+func parseXMLNode(data []byte) (*xmlNode, error) {
+	if len(bytes.TrimSpace(data)) == 0 {
+		return nil, fmt.Errorf("XML da NFS-e ausente")
+	}
+	dec := xml.NewDecoder(bytes.NewReader(data))
+	var stack []*xmlNode
+	var root *xmlNode
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			return nil, fmt.Errorf("XML inválido: %w", err)
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			n := &xmlNode{tag: t.Name.Local, attrs: map[string]string{}}
+			for _, a := range t.Attr {
+				n.attrs[a.Name.Local] = a.Value
+			}
+			if len(stack) > 0 {
+				stack[len(stack)-1].children = append(stack[len(stack)-1].children, n)
+			} else {
+				root = n
+			}
+			stack = append(stack, n)
+		case xml.CharData:
+			if len(stack) > 0 {
+				stack[len(stack)-1].text += string(t)
+			}
+		case xml.EndElement:
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+	if root == nil {
+		return nil, fmt.Errorf("XML sem elemento raiz")
+	}
+	return root, nil
+}
+
+func (n *xmlNode) hasTag(tag string) bool {
+	if n == nil {
+		return false
+	}
+	if n.tag == tag {
+		return true
+	}
+	for _, c := range n.children {
+		if c.hasTag(tag) {
+			return true
+		}
+	}
+	return false
+}
+
+func (n *xmlNode) values(tag string) []string {
+	var out []string
+	var walk func(*xmlNode)
+	walk = func(cur *xmlNode) {
+		if cur == nil {
+			return
+		}
+		if cur.tag == tag {
+			if v := strings.TrimSpace(cur.text); v != "" {
+				out = append(out, v)
+			}
+		}
+		for _, c := range cur.children {
+			walk(c)
+		}
+	}
+	walk(n)
+	return out
+}
+
+func (n *xmlNode) leaves() map[string][]string {
+	out := map[string][]string{}
+	var walk func(*xmlNode)
+	walk = func(cur *xmlNode) {
+		if cur == nil {
+			return
+		}
+		if len(cur.children) == 0 {
+			if v := strings.TrimSpace(cur.text); v != "" {
+				out[cur.tag] = append(out[cur.tag], v)
+			}
+		}
+		for _, c := range cur.children {
+			walk(c)
+		}
+	}
+	walk(n)
+	return out
+}
+
+func (n *xmlNode) find(tag string) *xmlNode {
+	if n == nil {
+		return nil
+	}
+	if n.tag == tag {
+		return n
+	}
+	for _, c := range n.children {
+		if found := c.find(tag); found != nil {
+			return found
+		}
+	}
+	return nil
+}
+
+func pageTextLines(p pdf.Page) []string {
+	type line struct {
+		y    float64
+		runs []pdf.TextRun
+	}
+	var lines []*line
+	for _, t := range p.TextRuns {
+		if strings.TrimSpace(t.Text) == "" {
+			continue
+		}
+		var found *line
+		for _, ln := range lines {
+			if math.Abs(ln.y-t.Y) <= 1.0 {
+				found = ln
+				break
+			}
+		}
+		if found == nil {
+			found = &line{y: t.Y}
+			lines = append(lines, found)
+		}
+		found.runs = append(found.runs, t)
+	}
+	sort.SliceStable(lines, func(i, j int) bool { return lines[i].y > lines[j].y })
+	out := make([]string, 0, len(lines))
+	for _, ln := range lines {
+		sort.SliceStable(ln.runs, func(i, j int) bool { return ln.runs[i].X < ln.runs[j].X })
+		parts := make([]string, 0, len(ln.runs))
+		for _, r := range ln.runs {
+			parts = append(parts, r.Text)
+		}
+		out = append(out, strings.Join(parts, " "))
+	}
+	return out
+}
+
+func docRawText(doc *pdf.Document) string {
+	var parts []string
+	for _, p := range doc.Pages {
+		parts = append(parts, pageTextLines(p)...)
+	}
+	return strings.Join(parts, "\n")
+}
+
+func docNormalizedText(doc *pdf.Document) string {
+	return normalizeText(docRawText(doc))
+}
+
+func containsAnyNormalized(text string, alts []string) bool {
+	for _, alt := range alts {
+		if strings.Contains(text, normalizeText(alt)) {
+			return true
+		}
+	}
+	return false
+}
+
+type fieldRequirement struct {
+	name string
+	alts []string
+}
+
+type blockRequirement struct {
+	name        string
+	title       string
+	fields      []fieldRequirement
+	optionalTag string
+}
+
+var minimumBlockFields = []blockRequirement{
+	{
+		name:  "Identificação",
+		title: "IDENTIFICACAO",
+		fields: []fieldRequirement{
+			{"Chave de acesso", []string{"CHAVE DE ACESSO"}},
+			{"Número", []string{"NFS-E", "NUMERO"}},
+			{"Competência", []string{"COMPETENCIA"}},
+			{"Data", []string{"DATA"}},
+		},
+	},
+	{
+		name:  "Prestador",
+		title: "PRESTADOR",
+		fields: []fieldRequirement{
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+		},
+	},
+	{
+		name:  "Tomador",
+		title: "TOMADOR",
+		fields: []fieldRequirement{
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+		},
+	},
+	{
+		name:        "Destinatário",
+		title:       "DESTINATARIO",
+		optionalTag: "dest",
+		fields: []fieldRequirement{
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+		},
+	},
+	{
+		name:        "Intermediário",
+		title:       "INTERMEDIARIO",
+		optionalTag: "interm",
+		fields: []fieldRequirement{
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+		},
+	},
+	{
+		name:  "Serviço",
+		title: "SERVICO",
+		fields: []fieldRequirement{
+			{"Descrição", []string{"DESCRICAO", "XDESCSERV"}},
+			{"Código de tributação nacional", []string{"CODIGO DE TRIBUTACAO NACIONAL", "C TRIB NAC", "TRIBUTACAO NACIONAL"}},
+			{"NBS", []string{"NBS"}},
+		},
+	},
+	{
+		name:  "ISSQN",
+		title: "ISSQN",
+		fields: []fieldRequirement{
+			{"Base de cálculo", []string{"BASE DE CALCULO"}},
+			{"Alíquota", []string{"ALIQUOTA"}},
+			{"Valor do ISSQN", []string{"VALOR DO ISSQN", "VALOR ISSQN"}},
+		},
+	},
+	{
+		name:  "Federal",
+		title: "TRIBUTOS FEDERAIS",
+		fields: []fieldRequirement{
+			{"PIS", []string{"PIS"}},
+			{"COFINS", []string{"COFINS"}},
+			{"IRRF", []string{"IRRF"}},
+		},
+	},
+	{
+		name:  "IBS/CBS",
+		title: "IBS/CBS",
+		fields: []fieldRequirement{
+			{"IBS", []string{"IBS"}},
+			{"CBS", []string{"CBS"}},
+		},
+	},
+	{
+		name:  "Totais",
+		title: "TOTAIS",
+		fields: []fieldRequirement{
+			{"Valor do serviço", []string{"VALOR DO SERVICO", "VALOR BRUTO", "VALOR TOTAL"}},
+			{"Valor líquido", []string{"VALOR LIQUIDO"}},
+		},
+	},
+	{
+		name:  "Complementares",
+		title: "COMPLEMENTARES",
+		fields: []fieldRequirement{
+			{"Informações complementares", []string{"INFORMACOES COMPLEMENTARES", "COMPLEMENTARES"}},
+		},
+	},
+}
+
+func checkP15(doc *pdf.Document, xmlData []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	root, err := parseXMLNode(xmlData)
+	if err != nil {
+		return fail(err.Error())
+	}
+	text := docNormalizedText(doc)
+	var missing []string
+	for _, block := range minimumBlockFields {
+		if block.optionalTag != "" && !root.hasTag(block.optionalTag) {
+			continue
+		}
+		blockTitle := normalizeText(block.title)
+		if blockTitle != "" && !strings.Contains(text, blockTitle) &&
+			!containsAnyNormalized(text, []string{block.name}) {
+			missing = append(missing, fmt.Sprintf("bloco %s ausente", block.name))
+			continue
+		}
+		for _, field := range block.fields {
+			if !containsAnyNormalized(text, field.alts) {
+				missing = append(missing, fmt.Sprintf("%s: %s ausente", block.name, field.name))
+			}
+		}
+	}
+	if len(missing) > 0 {
+		return fail("campos mínimos ausentes: " + strings.Join(missing, "; "))
+	}
+	return pass("campos mínimos de todos os blocos presentes")
+}
+
+var suppressionMarkers = []string{
+	"NAO INFORMADO",
+	"NAO INFORMADA",
+	"NAO INFORMADOS",
+	"NAO CONSTA",
+	"NAO HA ",
+	"NAO HA",
+	"SEM INFORMACAO",
+	"SEM INFORMACOES",
+	"SEM DADOS",
+	"SUPRIMID",
+	"NAO APLICAVEL",
+	"NAO POSSUI",
+	"DESTINATARIO E O TOMADOR",
+	"DESTINATARIO = TOMADOR",
+	"DESTINATARIO IGUAL AO TOMADOR",
+	"IGUAL AO TOMADOR",
+	"MESMO QUE O TOMADOR",
+}
+
+func hasSuppressionMarker(s string) bool {
+	norm := normalizeText(s)
+	for _, m := range suppressionMarkers {
+		if strings.Contains(norm, m) {
+			return true
+		}
+	}
+	return false
+}
+
+func blockContextText(p pdf.Page, titleRuns []pdf.TextRun) string {
+	var parts []string
+	for _, title := range titleRuns {
+		var candidates []pdf.TextRun
+		for _, t := range p.TextRuns {
+			dy := title.Y - t.Y
+			dx := math.Abs(t.X - title.X)
+			if dy >= -6 && dy <= 80 && dx <= 360 {
+				candidates = append(candidates, t)
+			}
+		}
+		sort.SliceStable(candidates, func(i, j int) bool {
+			if math.Abs(candidates[i].Y-candidates[j].Y) <= 0.5 {
+				return candidates[i].X < candidates[j].X
+			}
+			return candidates[i].Y > candidates[j].Y
+		})
+		for _, t := range candidates {
+			if t.Y < title.Y-0.5 && isBlockTitle(normalizeText(t.Text)) {
+				break
+			}
+			parts = append(parts, t.Text)
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+func checkP16(doc *pdf.Document, xmlData []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	root, err := parseXMLNode(xmlData)
+	if err != nil {
+		return fail(err.Error())
+	}
+	p := doc.Pages[0]
+	var problems []string
+
+	suppressible := []struct {
+		name   string
+		phrase string
+		xmlTag string
+		values []string
+	}{
+		{"Destinatário", "DESTINATARIO", "dest", []string{"CNPJ", "CPF", "xNome"}},
+		{"Intermediário", "INTERMEDIARIO", "interm", []string{"CNPJ", "CPF", "xNome"}},
+	}
+	alnumUpper := normalizeAlnum(strings.ToUpper(docRawText(doc)))
+
+	for _, block := range suppressible {
+		titleRuns := findPhraseRuns(p, block.phrase)
+		xmlPresent := root.hasTag(block.xmlTag)
+		mentionsSuppression := false
+		for _, t := range titleRuns {
+			if hasSuppressionMarker(t.Text) {
+				mentionsSuppression = true
+				break
+			}
+		}
+		context := blockContextText(p, titleRuns)
+		if hasSuppressionMarker(context) {
+			mentionsSuppression = true
+		}
+		if xmlPresent {
+			if len(titleRuns) == 0 {
+				problems = append(problems, fmt.Sprintf("bloco %s presente no XML ausente no PDF", block.name))
+				continue
+			}
+			if mentionsSuppression {
+				problems = append(problems, fmt.Sprintf("bloco %s presente no XML foi suprimido indevidamente", block.name))
+				continue
+			}
+			node := root.find(block.xmlTag)
+			foundData := false
+			for _, tag := range block.values {
+				for _, v := range node.values(tag) {
+					norm := normalizeAlnum(strings.ToUpper(v))
+					if norm != "" && strings.Contains(alnumUpper, norm) {
+						foundData = true
+						break
+					}
+				}
+				if foundData {
+					break
+				}
+			}
+			if node != nil && !foundData {
+				problems = append(problems, fmt.Sprintf("dados do bloco %s não conferem com o XML", block.name))
+			}
+			continue
+		}
+		if len(titleRuns) > 0 {
+			if !mentionsSuppression {
+				problems = append(problems, fmt.Sprintf("bloco %s suprimido sem texto de substituição", block.name))
+			}
+			continue
+		}
+		if !mentionsSuppression {
+			problems = append(problems, fmt.Sprintf("bloco %s suprimido sem texto de substituição", block.name))
+		}
+	}
+
+	// O canhoto é opcional: sua ausência não é violação, e quando presente
+	// deve apenas respeitar o formato do documento.
+	_ = findPhraseRuns(p, "CANHOTO")
+
+	if len(problems) > 0 {
+		return fail(strings.Join(problems, "; "))
+	}
+	return pass("supressões respeitam os textos de substituição; canhoto opcional")
+}
+
+func normalizeAlnum(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToUpper(s) {
+		if (r >= '0' && r <= '9') || (r >= 'A' && r <= 'Z') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func formatBRDecimal(raw string) (string, string, bool) {
+	f, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+		return "", "", false
+	}
+	sign := ""
+	if f < 0 {
+		sign = "-"
+		f = -f
+	}
+	fixed := strconv.FormatFloat(f, 'f', 2, 64)
+	parts := strings.SplitN(fixed, ".", 2)
+	intPart := parts[0]
+	frac := parts[1]
+	var grouped strings.Builder
+	for i, r := range intPart {
+		if i > 0 && (len(intPart)-i)%3 == 0 {
+			grouped.WriteByte('.')
+		}
+		grouped.WriteRune(r)
+	}
+	withThousands := sign + grouped.String() + "," + frac
+	withoutThousands := sign + intPart + "," + frac
+	return withThousands, withoutThousands, true
+}
+
+func hasFormattedValue(text string, raw string) bool {
+	if strings.TrimSpace(raw) == "" {
+		return true
+	}
+	withThousands, withoutThousands, ok := formatBRDecimal(raw)
+	if !ok {
+		if strings.Contains(text, raw) {
+			return true
+		}
+		return strings.Contains(normalizeText(text), normalizeText(raw))
+	}
+	if strings.Contains(text, withThousands) || strings.Contains(text, withoutThousands) {
+		return true
+	}
+	// Alguns documentos repetem o valor no formato de origem.
+	if strings.Contains(text, raw) {
+		return true
+	}
+	return false
+}
+
+var (
+	reDateBR    = regexp.MustCompile(`\b\d{2}/\d{2}/\d{4}\b`)
+	reCNPJ      = regexp.MustCompile(`(?i)\b[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}/[0-9A-Z]{4}-[0-9A-Z]{2}\b`)
+	reCPF       = regexp.MustCompile(`\b\d{3}\.\d{3}\.\d{3}-\d{2}\b`)
+	reCNPJPlain = regexp.MustCompile(`\b\d{14}\b`)
+)
+
+func formatDateBR(iso string) (string, bool) {
+	iso = strings.TrimSpace(iso)
+	if len(iso) < 10 {
+		return "", false
+	}
+	datePart := iso[:10]
+	if len(datePart) != 10 || datePart[4] != '-' || datePart[7] != '-' {
+		return "", false
+	}
+	y, err1 := strconv.Atoi(datePart[0:4])
+	m, err2 := strconv.Atoi(datePart[5:7])
+	d, err3 := strconv.Atoi(datePart[8:10])
+	if err1 != nil || err2 != nil || err3 != nil {
+		return "", false
+	}
+	if m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 {
+		return "", false
+	}
+	return fmt.Sprintf("%02d/%02d/%04d", d, m, y), true
+}
+
+func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	root, err := parseXMLNode(xmlData)
+	if err != nil {
+		return fail(err.Error())
+	}
+	leaves := root.leaves()
+	raw := docRawText(doc)
+	alnumUpper := normalizeAlnum(strings.ToUpper(raw))
+	var problems []string
+
+	idTags := []string{"CNPJ", "CPF", "nNFSe", "nDPS", "nDFSe", "serie"}
+	expectedIDs := map[string]bool{}
+	for _, tag := range idTags {
+		for _, v := range leaves[tag] {
+			norm := normalizeAlnum(strings.ToUpper(v))
+			if tag == "CNPJ" || tag == "CPF" {
+				expectedIDs[norm] = true
+			}
+			if norm == "" {
+				continue
+			}
+			if !strings.Contains(alnumUpper, norm) {
+				problems = append(problems, fmt.Sprintf("%s do XML (%s) não encontrado no PDF", tag, v))
+			}
+		}
+	}
+
+	moneyTags := []string{
+		"vServ", "vLiq", "vBC", "vISSQN", "vTotalRet", "vCalcAjusteBCISSQN",
+		"vCalcAjusteBCIBSCBS", "vDescIncond", "vTotDoc", "vAjusteAplic",
+		"vBCPisCofins", "vPis", "vCofins", "vRetIRRF", "vTotTribFed",
+		"vTotTribEst", "vTotTribMun", "vTotNF", "vIBSTot", "vIBSUF",
+		"vIBSMun", "vCBS",
+	}
+	rateTags := []string{
+		"pAliqAplic", "pAliqPis", "pAliqCofins", "pIBSUF", "pAliqEfetUF",
+		"pIBSMun", "pAliqEfetMun", "pCBS", "pAliqEfetCBS",
+	}
+	seenExpected := map[string]bool{}
+	for _, tags := range [][]string{moneyTags, rateTags} {
+		for _, tag := range tags {
+			for _, v := range leaves[tag] {
+				key := tag + "=" + v
+				if seenExpected[key] {
+					continue
+				}
+				seenExpected[key] = true
+				if !hasFormattedValue(raw, v) {
+					wbr, _, _ := formatBRDecimal(v)
+					label := wbr
+					if label == "" {
+						label = v
+					}
+					problems = append(problems, fmt.Sprintf("%s do XML (%s) não encontrado no PDF", tag, label))
+				}
+			}
+		}
+	}
+
+	dateTags := []string{"dhProc", "dhEmi", "dCompet", "dtEmiDoc"}
+	allowedDates := map[string]bool{}
+	seenDates := map[string]bool{}
+	for _, tag := range dateTags {
+		for _, v := range leaves[tag] {
+			br, ok := formatDateBR(v)
+			if !ok {
+				continue
+			}
+			allowedDates[br] = true
+			key := tag + "=" + br
+			if seenDates[key] {
+				continue
+			}
+			seenDates[key] = true
+			if !strings.Contains(raw, br) && !strings.Contains(raw, v[:10]) {
+				problems = append(problems, fmt.Sprintf("%s do XML (%s) não encontrado no PDF", tag, br))
+			}
+		}
+	}
+
+	// Nada inventado: identificadores e datas impressos devem existir no XML.
+	for _, match := range reCNPJ.FindAllString(raw, -1) {
+		norm := normalizeAlnum(match)
+		if !expectedIDs[norm] {
+			problems = append(problems, fmt.Sprintf("CNPJ impresso não consta no XML: %s", match))
+		}
+	}
+	for _, match := range reCPF.FindAllString(raw, -1) {
+		norm := normalizeAlnum(match)
+		if !expectedIDs[norm] {
+			problems = append(problems, fmt.Sprintf("CPF impresso não consta no XML: %s", match))
+		}
+	}
+	for _, match := range reCNPJPlain.FindAllString(raw, -1) {
+		if !expectedIDs[match] {
+			problems = append(problems, fmt.Sprintf("identificador impresso não consta no XML: %s", match))
+		}
+	}
+	for _, match := range reDateBR.FindAllString(raw, -1) {
+		if !allowedDates[match] {
+			problems = append(problems, fmt.Sprintf("data impressa não consta no XML: %s", match))
+		}
+	}
+
+	if len(problems) > 0 {
+		return fail(strings.Join(problems, "; "))
+	}
+	return pass("valores impressos conferem com o XML")
+}
