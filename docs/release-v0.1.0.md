@@ -1,7 +1,7 @@
 # Release v0.1.0
 
-Primeira release do `danfse-conformidade`, cobrindo a NT 008 v1.02 com o catálogo
-completo de regras (`R-001` a `R-018`).
+Primeira release do `danfse-conformidade` (2026-12-15), cobrindo a NT 008 v1.02 com o
+catálogo completo de regras (`R-001` a `R-018`).
 
 ## Conteúdo
 
