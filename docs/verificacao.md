@@ -16,3 +16,19 @@ grep -q '^- \[x\] M9' NEXT.md
 
 O catálogo completo de regras está em [`regras.md`](regras.md) e as notas da
 publicação em [`release-v0.1.0.md`](release-v0.1.0.md).
+
+## Artefatos publicados
+
+Depois de publicada a tag `v0.1.0`, baixe e confira os binários com o GitHub CLI:
+
+```bash
+gh release download v0.1.0
+sha256sum -c checksums.txt --ignore-missing
+tar -xzf danfse-conformidade_0.1.0_linux_amd64.tar.gz
+./danfse-conformidade version
+```
+
+O comando deve imprimir `danfse-conformidade 0.1.0`. Para as demais plataformas, use
+`danfse-conformidade_0.1.0_darwin_amd64.tar.gz`, `danfse-conformidade_0.1.0_darwin_arm64.tar.gz`,
+`danfse-conformidade_0.1.0_linux_arm64.tar.gz`, `danfse-conformidade_0.1.0_windows_amd64.zip`
+ou `danfse-conformidade_0.1.0_windows_arm64.zip`.
