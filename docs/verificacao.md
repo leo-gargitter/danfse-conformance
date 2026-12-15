@@ -56,6 +56,24 @@ O comando deve imprimir `danfse-conformidade 0.1.0`. Para as demais plataformas,
 `danfse-conformidade_0.1.0_linux_arm64.tar.gz`, `danfse-conformidade_0.1.0_windows_amd64.zip`
 ou `danfse-conformidade_0.1.0_windows_arm64.zip`.
 
+## Verificação ponta a ponta com fixture mutado
+
+Para confirmar que uma violação é detectada, use o PDF mutado como saída de um gerador
+local (deve retornar exit code 1 e apontar `R-018 FAIL`):
+
+```bash
+printf '#!/bin/sh\ncat fixtures/mutado_r018.pdf\n' > /tmp/gerador-mutado.sh
+chmod +x /tmp/gerador-mutado.sh
+go run ./cmd/danfse-conformidade check \
+  --xml fixtures/homologacao.xml \
+  --generator /tmp/gerador-mutado.sh \
+  --report /tmp/mutado.json
+echo $?  # 1
+```
+
+O relatório `/tmp/mutado.json` deve conter todas as regras avaliadas (sem `SKIP`), com
+`R-018` em `FAIL` e a evidência da violação.
+
 ## Última revalidação
 
 Revalidado em 15/12/2026: os quatro critérios de aceite (`go build ./...`,
