@@ -21,6 +21,12 @@ func Catalog() []Rule {
 
 func CatalogFor(v Version) []Rule {
 	header := headerLabelFor(v)
+	p15Desc := "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)"
+	p16Desc := "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)"
+	if v == Version103 {
+		p15Desc = "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14)"
+		p16Desc = "Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional)"
+	}
 	return []Rule{
 		{"R-001", "2.2", report.SeverityError, "PDF tem exatamente 1 página", checkP01},
 		{"R-002", "2.2.1", report.SeverityError, "Retrato, papel no mínimo A4 (210×297 mm = 595×842 pt)", checkP02},
@@ -36,9 +42,9 @@ func CatalogFor(v Version) []Rule {
 		{"R-012", "2.4", report.SeverityError, "Títulos de bloco: 7 pt, negrito, Arial, caixa alta", checkP12},
 		{"R-013", "2.4.2", report.SeverityError, "Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2)", checkP13},
 		{"R-014", "2.4.3/2.4.4", report.SeverityError, "Conteúdo: 7 pt, normal, Microsoft Sans Serif", checkP14},
-		{"R-015", "2.1.x", report.SeverityError, "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)", checkP15},
-		{"R-016", "2.3", report.SeverityWarn, "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)", checkP16},
-		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17},
+		{"R-015", "2.1.x", report.SeverityError, p15Desc, checkP15For(v)},
+		{"R-016", "2.3", report.SeverityWarn, p16Desc, checkP16For(v)},
+		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17For(v)},
 		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", checkP18},
 	}
 }

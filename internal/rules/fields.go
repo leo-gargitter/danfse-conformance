@@ -200,6 +200,7 @@ type fieldRequirement struct {
 type blockRequirement struct {
 	name        string
 	title       string
+	altTitles   []string
 	fields      []fieldRequirement
 	optionalTag string
 }
@@ -285,8 +286,9 @@ var minimumBlockFields = []blockRequirement{
 		},
 	},
 	{
-		name:  "Totais",
-		title: "TOTAIS",
+		name:      "Totais",
+		title:     "TOTAIS",
+		altTitles: []string{"VALOR TOTAL DA NFS-E", "DADOS DO VALOR TOTAL DA NFS-E"},
 		fields: []fieldRequirement{
 			{"Valor do serviço", []string{"VALOR DO SERVICO", "VALOR BRUTO", "VALOR TOTAL"}},
 			{"Valor líquido", []string{"VALOR LIQUIDO"}},
@@ -301,7 +303,77 @@ var minimumBlockFields = []blockRequirement{
 	},
 }
 
+var simplesNacionalBlock = blockRequirement{
+	name:  "Dados do Simples Nacional",
+	title: "SIMPLES NACIONAL",
+	fields: []fieldRequirement{
+		{"Receita Bruta no Simples Nacional", []string{"RECEITA BRUTA NO SIMPLES NACIONAL", "RECEITA BRUTA"}},
+		{"Alíquota Total do IBS no Simples Nacional", []string{"ALIQ. TOTAL DO IBS NO SIMPLES NACIONAL", "ALIQ. TOTAL DO IBS", "ALIQUOTA TOTAL DO IBS"}},
+		{"Valor Apurado do IBS no Simples Nacional", []string{"VALOR APURADO DO IBS NO SIMPLES NACIONAL", "VALOR APURADO DO IBS"}},
+		{"Alíquota da CBS no Simples Nacional", []string{"ALIQ. DA CBS NO SIMPLES NACIONAL", "ALIQ. DA CBS", "ALIQUOTA DA CBS"}},
+		{"Valor Apurado da CBS no Simples Nacional", []string{"VALOR APURADO DA CBS NO SIMPLES NACIONAL", "VALOR APURADO DA CBS"}},
+	},
+}
+
+func firstXMLValue(root *xmlNode, tag string) string {
+	if root == nil {
+		return ""
+	}
+	vals := root.values(tag)
+	if len(vals) == 0 {
+		return ""
+	}
+	return strings.TrimSpace(vals[0])
+}
+
+func blockTitlePresent(doc *pdf.Document, names ...string) bool {
+	want := make(map[string]bool, len(names))
+	for _, name := range names {
+		want[trimLabelName(normalizeText(name))] = true
+	}
+	for _, p := range doc.Pages {
+		for _, line := range pageTextLines(p) {
+			if want[trimLabelName(normalizeText(line))] {
+				return true
+			}
+		}
+		for _, t := range p.TextRuns {
+			if want[trimLabelName(normalizeText(t.Text))] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func simplesNacionalTitlePresent(doc *pdf.Document) bool {
+	return blockTitlePresent(doc, "SIMPLES NACIONAL", "DADOS DO SIMPLES NACIONAL")
+}
+
+func checkSimplesNacionalFields(doc *pdf.Document, text string) []string {
+	if !simplesNacionalTitlePresent(doc) {
+		return []string{fmt.Sprintf("bloco %s ausente", simplesNacionalBlock.name)}
+	}
+	var missing []string
+	for _, field := range simplesNacionalBlock.fields {
+		if !containsAnyNormalized(text, field.alts) {
+			missing = append(missing, fmt.Sprintf("%s: %s ausente", simplesNacionalBlock.name, field.name))
+		}
+	}
+	return missing
+}
+
 func checkP15(doc *pdf.Document, xmlData []byte) Outcome {
+	return checkP15Version(doc, xmlData, DefaultVersion)
+}
+
+func checkP15For(v Version) CheckFunc {
+	return func(doc *pdf.Document, xmlData []byte) Outcome {
+		return checkP15Version(doc, xmlData, v)
+	}
+}
+
+func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
 	}
@@ -315,9 +387,21 @@ func checkP15(doc *pdf.Document, xmlData []byte) Outcome {
 		if block.optionalTag != "" && !root.hasTag(block.optionalTag) {
 			continue
 		}
-		blockTitle := normalizeText(block.title)
-		if blockTitle != "" && !strings.Contains(text, blockTitle) &&
-			!containsAnyNormalized(text, []string{block.name}) {
+		titles := []string{block.title}
+		if v == Version103 {
+			titles = append(titles, block.altTitles...)
+		}
+		titlePresent := false
+		for _, title := range titles {
+			if norm := normalizeText(title); norm != "" && strings.Contains(text, norm) {
+				titlePresent = true
+				break
+			}
+		}
+		if !titlePresent && containsAnyNormalized(text, []string{block.name}) {
+			titlePresent = true
+		}
+		if !titlePresent {
 			missing = append(missing, fmt.Sprintf("bloco %s ausente", block.name))
 			continue
 		}
@@ -327,8 +411,21 @@ func checkP15(doc *pdf.Document, xmlData []byte) Outcome {
 			}
 		}
 	}
+	if v == Version103 {
+		opSimpNac := firstXMLValue(root, "opSimpNac")
+		if opSimpNac == "1" {
+			if simplesNacionalTitlePresent(doc) {
+				missing = append(missing, checkSimplesNacionalFields(doc, text)...)
+			}
+		} else {
+			missing = append(missing, checkSimplesNacionalFields(doc, text)...)
+		}
+	}
 	if len(missing) > 0 {
 		return fail("campos mínimos ausentes: " + strings.Join(missing, "; "))
+	}
+	if v == Version103 {
+		return pass("campos mínimos de todos os blocos presentes (NT 1.03, inclui Simples Nacional)")
 	}
 	return pass("campos mínimos de todos os blocos presentes")
 }
@@ -391,6 +488,16 @@ func blockContextText(p pdf.Page, titleRuns []pdf.TextRun) string {
 }
 
 func checkP16(doc *pdf.Document, xmlData []byte) Outcome {
+	return checkP16Version(doc, xmlData, DefaultVersion)
+}
+
+func checkP16For(v Version) CheckFunc {
+	return func(doc *pdf.Document, xmlData []byte) Outcome {
+		return checkP16Version(doc, xmlData, v)
+	}
+}
+
+func checkP16Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
 	}
@@ -465,12 +572,24 @@ func checkP16(doc *pdf.Document, xmlData []byte) Outcome {
 		}
 	}
 
+	if v == Version103 {
+		opSimpNac := firstXMLValue(root, "opSimpNac")
+		if opSimpNac != "1" && !simplesNacionalTitlePresent(doc) {
+			problems = append(problems, fmt.Sprintf(
+				"bloco Simples Nacional ausente no PDF (opSimpNac=%q; supressível apenas quando opSimpNac=1, NT 2.3.3)",
+				opSimpNac))
+		}
+	}
+
 	// O canhoto é opcional: sua ausência não é violação, e quando presente
 	// deve apenas respeitar o formato do documento.
 	_ = findPhraseRuns(p, "CANHOTO")
 
 	if len(problems) > 0 {
 		return fail(strings.Join(problems, "; "))
+	}
+	if v == Version103 {
+		return pass("supressões respeitam os textos de substituição (NT 1.03, inclui 2.3.3); canhoto opcional")
 	}
 	return pass("supressões respeitam os textos de substituição; canhoto opcional")
 }
@@ -561,6 +680,16 @@ func formatDateBR(iso string) (string, bool) {
 }
 
 func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
+	return checkP17Version(doc, xmlData, DefaultVersion)
+}
+
+func checkP17For(v Version) CheckFunc {
+	return func(doc *pdf.Document, xmlData []byte) Outcome {
+		return checkP17Version(doc, xmlData, v)
+	}
+}
+
+func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
 	}
@@ -600,6 +729,10 @@ func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
 	rateTags := []string{
 		"pAliqAplic", "pAliqPis", "pAliqCofins", "pIBSUF", "pAliqEfetUF",
 		"pIBSMun", "pAliqEfetMun", "pCBS", "pAliqEfetCBS",
+	}
+	if v == Version103 {
+		moneyTags = append(moneyTags, "vReceitaBrutaSN", "vIBSSN", "vCBSSN")
+		rateTags = append(rateTags, "pIBSSN", "pCBSSN")
 	}
 	seenExpected := map[string]bool{}
 	for _, tags := range [][]string{moneyTags, rateTags} {

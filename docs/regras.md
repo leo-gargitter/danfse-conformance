@@ -19,8 +19,8 @@ indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a r
 | R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
 | R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
 | R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
-| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares) |
-| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional) |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14 na NT 1.03) |
+| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional) |
 | R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado |
 | R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
 
@@ -97,17 +97,26 @@ O conteúdo dos campos deve usar 7 pt, peso normal e fonte Microsoft Sans Serif.
 
 Devem estar presentes os campos mínimos dos blocos Identificação, Prestador,
 Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS,
-Totais e Complementares.
+Totais e Complementares. Na NT 1.03, o bloco 2.1.11 — Dados do Simples
+Nacional (Receita Bruta, Alíquota Total do IBS, Valor Apurado do IBS,
+Alíquota da CBS e Valor Apurado da CBS) também é exigido, salvo quando
+`<opSimpNac> = 1` (Não Optante), hipótese em que pode ser suprimido; a
+renumeração da 1.03 posiciona Valor Total em 2.1.12, Informações
+Complementares em 2.1.13 e Canhoto em 2.1.14.
 
 ### R-016 — Supressões permitidas (NT 2.3)
 
 Blocos formalmente suprimidos devem trazer os textos de substituição previstos;
-o canhoto é opcional. Violações são reportadas como aviso.
+o canhoto é opcional. Na NT 1.03, o item 2.3.3 permite suprimir o bloco
+Simples Nacional quando `<opSimpNac> = 1`; nos demais casos o bloco é
+obrigatório. Violações são reportadas como aviso.
 
 ### R-017 — Conferência com o XML (NT 2.1)
 
 Os valores impressos (CNPJ/CPF, número, datas e valores) devem conferir com o
-XML da NFS-e, sem dados inventados.
+XML da NFS-e, sem dados inventados. Na NT 1.03, também são conferidos os
+valores e alíquotas do Simples Nacional (`vReceitaBrutaSN`, `pIBSSN`,
+`vIBSSN`, `pCBSSN`, `vCBSSN`) quando presentes no XML.
 
 ### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
 
@@ -132,8 +141,22 @@ danfse-conformidade rules --json
 
 ## NT 008 v1.03
 
-O suporte dual às versões 1.02 e 1.03 da NT (`--nt 1.02|1.03`, default `1.03`) está previsto
-nos marcos M10–M13 em `NEXT.md`. A v0.1.0 cobre a NT 008 v1.02.
+O validador aceita o perfil `--nt 1.02|1.03` (default `1.03`) e declara a versão aplicada no
+campo `nt` do relatório. O marco M11 cobre o bloco **Dados do Simples Nacional**:
+
+- **2.1.11 Dados do Simples Nacional** (título impresso "SIMPLES NACIONAL"): campos
+  Receita Bruta no Simples Nacional, Alíquota Total do IBS no Simples Nacional, Valor
+  Apurado do IBS no Simples Nacional, Alíquota da CBS no Simples Nacional e Valor Apurado
+  da CBS no Simples Nacional. A renumeração da NT 1.03 posiciona Valor Total em 2.1.12,
+  Informações Complementares em 2.1.13 e Canhoto em 2.1.14 (R-015).
+- **2.3.3 Supressão do bloco Simples Nacional**: o bloco pode ser suprimido quando
+  `<opSimpNac> = 1` (Não Optante); nos demais casos é obrigatório (R-016).
+- **R-005/R-012/R-013** reconhecem o título e os labels do bloco Simples Nacional.
+- **R-017** confere também os valores e alíquotas do Simples Nacional quando presentes no XML
+  (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`).
+
+Os demais itens da NT 1.03 (DANFSe Especial, fixtures e documentação por versão) permanecem
+nos marcos M12–M13 em `NEXT.md`.
 
 ## Referências
 
