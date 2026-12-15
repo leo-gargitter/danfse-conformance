@@ -23,6 +23,17 @@ Saídas esperadas:
 O catálogo completo de regras está em [`regras.md`](regras.md) e as notas da
 publicação em [`release-v0.1.0.md`](release-v0.1.0.md).
 
+## Publicação da tag
+
+Para validar build, vet, testes e lint e criar a tag anotada `v0.1.0` localmente:
+
+```bash
+task release
+git push origin v0.1.0
+```
+
+O push da tag dispara o workflow `.github/workflows/release.yml` e publica os artefatos.
+
 ## Artefatos publicados
 
 Depois de publicada a tag `v0.1.0`, baixe e confira os binários com o GitHub CLI:
