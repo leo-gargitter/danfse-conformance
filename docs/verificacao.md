@@ -63,5 +63,10 @@ Revalidado em 15/12/2026 em worktree isolado: `go build ./...`, `go vet ./...`,
 marcado como concluído em `NEXT.md`, `gofmt -l .` sem pendências e
 `danfse-conformidade version`/`rules --json` conferidos.
 
+Revalidado no branch `devloop/t20261215T084113-ebdb406b` (2026-12-15): os quatro
+critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
+`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`,
+`version` e `rules --json`) passaram com código de saída `0`.
+
 A task `release` cria apenas a tag anotada localmente; o envio para o remoto é manual
 (`git push origin v0.1.0`).
