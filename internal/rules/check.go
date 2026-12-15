@@ -276,7 +276,13 @@ func isBlockTitle(norm string) bool {
 	switch norm {
 	case "SIMPLES NACIONAL", "DADOS DO SIMPLES NACIONAL",
 		"DADOS DO VALOR TOTAL DA NFS-E", "VALOR TOTAL DA NFS-E",
-		"DADOS DE INFORMACOES COMPLEMENTARES", "CANHOTO":
+		"DADOS DE INFORMACOES COMPLEMENTARES", "CANHOTO",
+		"DADOS DA NFS-E", "FORNECEDOR", "ADQUIRENTE",
+		"DESTINATARIO DA OPERACAO", "INTERMEDIARIO DA OPERACAO",
+		"OPERACAO / FORNECIMENTO", "DADOS DA OPERACAO / FORNECIMENTO",
+		"IMOVEIS OBJETO DA OPERACAO", "BENS MOVEIS OBJETO DA OPERACAO",
+		"OPERACOES DE CONDOMINIOS", "TRIBUTACAO FEDERAL (EXCETO CBS)",
+		"TRIBUTACAO IBS / CBS":
 		return true
 	}
 	keywords := []string{
@@ -294,6 +300,15 @@ func isBlockTitle(norm string) bool {
 		"COMPLEMENTARES",
 		"EMITENTE DA NFS-E",
 		"VALOR LIQUIDO DA NFS-E + IBS/CBS",
+		"DADOS DA NFS-E",
+		"FORNECEDOR",
+		"ADQUIRENTE",
+		"OPERACAO / FORNECIMENTO",
+		"IMOVEIS OBJETO DA OPERACAO",
+		"BENS MOVEIS OBJETO DA OPERACAO",
+		"OPERACOES DE CONDOMINIOS",
+		"TRIBUTACAO FEDERAL",
+		"TRIBUTACAO IBS",
 	}
 	for _, k := range keywords {
 		if strings.Contains(norm, k) {
@@ -304,10 +319,16 @@ func isBlockTitle(norm string) bool {
 }
 
 func isHeaderText(norm string) bool {
-	return strings.Contains(norm, "DANFSE V2.0") ||
+	if strings.Contains(norm, "DANFSE V2.0") ||
 		strings.Contains(norm, "DANFSE V2.1") ||
+		strings.Contains(norm, "DANFSE ESPECIAL V1.0") ||
 		strings.Contains(norm, "DOCUMENTO AUXILIAR DA NFS-E") ||
-		strings.Contains(norm, "SEM VALIDADE JURIDICA")
+		strings.Contains(norm, "OPERACAO NAO SUJEITA AO ISSQN") ||
+		strings.Contains(norm, "SEM VALIDADE JURIDICA") {
+		return true
+	}
+	trimmed := trimLabelName(norm)
+	return trimmed == "HOMOLOGACAO" || trimmed == "PRODUCAO"
 }
 
 func findPhraseRuns(p pdf.Page, phrase string) []pdf.TextRun {
@@ -358,9 +379,12 @@ func findPhraseRuns(p pdf.Page, phrase string) []pdf.TextRun {
 	return matches
 }
 
-func checkP05(doc *pdf.Document, _ []byte) Outcome {
+func checkP05(doc *pdf.Document, xmlData []byte) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
+	}
+	if isEspecialDocXML(doc, xmlData) {
+		return checkP05Especial(doc, xmlData)
 	}
 	p := doc.Pages[0]
 	var grayRects []pdf.Rect
@@ -467,6 +491,19 @@ var blockTitleNames = map[string]bool{
 	"VALOR TOTAL DA NFS-E":                     true,
 	"DADOS DE INFORMACOES COMPLEMENTARES":      true,
 	"CANHOTO":                                  true,
+	"DADOS DA NFS-E":                           true,
+	"FORNECEDOR":                               true,
+	"ADQUIRENTE":                               true,
+	"DESTINATARIO DA OPERACAO":                 true,
+	"INTERMEDIARIO DA OPERACAO":                true,
+	"OPERACAO / FORNECIMENTO":                  true,
+	"DADOS DA OPERACAO / FORNECIMENTO":         true,
+	"IMOVEIS OBJETO DA OPERACAO":               true,
+	"BENS MOVEIS OBJETO DA OPERACAO":           true,
+	"OPERACOES DE CONDOMINIOS":                 true,
+	"TRIBUTACAO FEDERAL (EXCETO CBS)":          true,
+	"TRIBUTACAO IBS / CBS":                     true,
+	"TRIBUTACAO IBS/CBS":                       true,
 }
 
 var fieldLabelNames = map[string]bool{
@@ -565,8 +602,38 @@ func trimLabelName(norm string) string {
 	return strings.TrimSpace(norm)
 }
 
+var especialBlockTitleKeys = map[string]bool{
+	"DADOSDANFSE":                        true,
+	"IDENTIFICACAODANFSE":                true,
+	"FORNECEDOR":                         true,
+	"DADOSDOFORNECEDOR":                  true,
+	"ADQUIRENTE":                         true,
+	"TOMADORADQUIRENTEDOPERACAO":         true,
+	"DESTINATARIODAOPERACAO":             true,
+	"INTERMEDIARIODAOPERACAO":            true,
+	"OPERACAOFORNECIMENTO":               true,
+	"DADOSDAOPERACAOFORNECIMENTO":        true,
+	"DADOSDAOPERACAO":                    true,
+	"IMOVEISOBJETODAOPERACAO":            true,
+	"DADOSDOSIMOVEISOBJETODAOPERACAO":    true,
+	"BENSMOVEISOBJETODAOPERACAO":         true,
+	"DADOSDOSBENSMOVEISOBJETODAOPERACAO": true,
+	"OPERACOESDECONDOMINIOS":             true,
+	"DADOSDASOPERACOESDECONDOMINIOS":     true,
+	"TRIBUTACAOFEDERALEXCETOCBS":         true,
+	"TRIBUTACAOIBSCBS":                   true,
+	"VALORTOTALDANFSE":                   true,
+	"DADOSDOVALORTOTALDANFSE":            true,
+	"INFORMACOESCOMPLEMENTARES":          true,
+	"DADOSDEINFORMACOESCOMPLEMENTARES":   true,
+	"CANHOTO":                            true,
+}
+
 func isBlockTitleName(norm string) bool {
-	return blockTitleNames[trimLabelName(norm)]
+	if blockTitleNames[trimLabelName(norm)] {
+		return true
+	}
+	return especialBlockTitleKeys[textKey(norm)]
 }
 
 func isBlock212Label(norm string) bool {
@@ -584,6 +651,73 @@ func isBlock212Label(norm string) bool {
 		strings.HasPrefix(trimLabelName(norm), "DATA DE EMISSAO")
 }
 
+var especialLabelKeys = map[string]bool{
+	"CODIGODETRIBUTACAONACIONAL":            true,
+	"CODIGODANBS":                           true,
+	"CODIGODOCIGODETRIBUTACAONACIONAL":      false,
+	"DESCRICAODOCODIGODETRIBUTACAONACIONAL": true,
+	"DESCRICAODANBS":                        true,
+	"CODIGODAATIVIDADEDOSIMPLESNACIONAL":    true,
+	"DESCRICAODAOPERACAO":                   true,
+	"LOCALDAPRESTACAOSIGLAUFIPAIS":          true,
+	"LOCALDAOPERACAOSIGLAUFIPAIS":           true,
+	"CODIGOIBGEMUNICIPIOSIGLAUF":            true,
+	"DATADEVENCIMENTOORIGINAL":              true,
+	"PERCENTUALDECOPROPRIEDADE":             true,
+	"VALORTOTALDAOPERACAOCOMBEMIMOVEL":      true,
+	"VALORTOTALDODESCONTOINCONDICIONADO":    true,
+	"VALORTOTALDODESCONTOCONDICIONADO":      true,
+	"CIBSENDERECOS":                         true,
+	"INSCRICAOOESIMOBILIARIAS":              true,
+	"CODIGONCMDOSBENSMOVEIS":                true,
+	"DESCRICAODOSBENSMOVEIS":                true,
+	"QUANTIDADEDOSBENSMOVEIS":               true,
+	"TIPOSDECOBRANCA":                       true,
+	"DESCRICAODOSTIPOSDECOBRANCA":           true,
+	"VALORDASCOBRANCAS":                     true,
+	"TIPOSDEDESCONTO":                       true,
+	"DESCRICAODOSTIPOSDEDESCONTO":           true,
+	"VALORDOSDESCONTOS":                     true,
+	"CONTRIBUICAOPREVIDENCIARIARETIDA":      true,
+	"CONTRIBUICOESSOCIAISRETIDAS":           true,
+	"PISDEBITOAPURACAOPROPRIA":              true,
+	"COFINSDEBITOAPURACAOPROPRIA":           true,
+	"DESCRICAOCONTRIBSOCIAISRETIDAS":        true,
+	"CSTCCLASSTRIB":                         true,
+	"INDICADORDEOPERACAOCODIGOIBGEINCIDENCIAMUNICIPIOINCIDENCIASIGLAUF": true,
+	"AJUSTESDABASEDECALCULO":       true,
+	"BASEDECALCULOAPOSAJUSTES":     true,
+	"REDALIQUOTAIBSREDALIQUOTACBS": true,
+	"ALIQUOTAIBSFIIBSMUN":          true,
+	"ALIQEFETIVAMUNICIPALIBS":      true,
+	"VALORAPURADOMUNICIPALIBS":     true,
+	"ALIQEFETIVAESTADUALIBS":       true,
+	"VALORAPURADOESTADUALIBS":      true,
+	"VALORTOTALAPURADOIBS":         true,
+	"ALIQUOTACBS":                  true,
+	"ALIQUOTAEFETIVACBS":           true,
+	"VALORTOTALAPURADOCBS":         true,
+	"VALORDAOPERFORNECIMENTO":      true,
+	"VALORDAOPERACAOFORNECIMENTO":  true,
+	"DESCONTOINCONDICIONADO":       true,
+	"DESCONTOCONDICIONADO":         true,
+	"TOTALDASRETENCOESFEDERAIS":    true,
+	"VALORLIQUIDODANFSE":           true,
+	"TOTALDOIBSCBS":                true,
+	"VALORLIQUIDODANFSEIBSCBS":     true,
+	"CNPJCPFNIF":                   true,
+	"NOMEEMPRESARIAL":              true,
+	"NOMENOMEEMPRESARIAL":          true,
+	"MUNICIPIOSIGLAUF":             true,
+	"CODIGOIBGECEP":                true,
+	"TRIBUTACAODOSERVICO":          false,
+}
+
+func isSpecialLabelName(norm string) bool {
+	k := textKey(norm)
+	return especialLabelKeys[k]
+}
+
 func isLabelRun(t pdf.TextRun) bool {
 	norm := normalizeText(t.Text)
 	if norm == "" || isHeaderText(norm) || isBlockTitleName(norm) {
@@ -592,7 +726,10 @@ func isLabelRun(t pdf.TextRun) bool {
 	if strings.HasSuffix(norm, ":") {
 		return true
 	}
-	return fieldLabelNames[trimLabelName(norm)]
+	if fieldLabelNames[trimLabelName(norm)] {
+		return true
+	}
+	return isSpecialLabelName(norm)
 }
 
 func isQRText(norm string) bool {
