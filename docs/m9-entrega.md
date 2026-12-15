@@ -36,3 +36,6 @@ O roteiro completo de verificação está em [`verificacao.md`](verificacao.md).
 
 O marco está registrado como concluído em [`NEXT.md`](../NEXT.md); o suporte
 dual às NT 1.02 e 1.03 permanece nos marcos seguintes (M10–M13).
+
+Verificação executada na entrega: `go build ./...`, `go vet ./...` e
+`go test -count=1 ./...` verdes, com `NEXT.md` marcando `M9` como concluído.
