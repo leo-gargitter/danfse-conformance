@@ -6,20 +6,30 @@ endobj
 << /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << >> /Contents 4 0 R >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >> >> >> /Contents 4 0 R >>
 endobj
 4 0 obj
-<< /Length 565 >>
+<< /Length 919 >>
 stream
-BT /F1 7 Tf 156.35 762.66 Td (CHAVE DE ACESSO DA NFS-e) Tj ET
-BT /F1 7 Tf 11.50 762.66 Td (NUMERO DA NFS-e) Tj ET
+1 g 8.50 778.22 433.70 21.83 re f
+BT /F1 7 Tf 11.50 782.22 Td (CHAVE DE ACESSO DA NFS-e) Tj ET
+1 g 153.35 758.66 144.28 18.99 re f
+BT /F1 7 Tf 156.35 762.66 Td (NUMERO DA NFS-e) Tj ET
+1 g 153.35 758.66 144.28 18.99 re f
 BT /F1 7 Tf 156.35 762.66 Td (COMPETENCIA DA NFS-e) Tj ET
+1 g 297.92 758.66 144.28 18.99 re f
 BT /F1 7 Tf 300.92 762.66 Td (DATA E HORA DA EMISSAO DA NFS-e) Tj ET
+1 g 8.50 739.10 144.28 18.99 re f
 BT /F1 7 Tf 11.50 743.10 Td (NUMERO DA DPS) Tj ET
+1 g 153.35 739.10 144.28 18.99 re f
 BT /F1 7 Tf 156.35 743.10 Td (SERIE DA DPS) Tj ET
+1 g 297.92 739.10 144.28 18.99 re f
 BT /F1 7 Tf 300.92 743.10 Td (DATA E HORA DA EMISSAO DA DPS) Tj ET
+1 g 8.50 719.54 144.28 18.99 re f
 BT /F1 7 Tf 11.50 723.54 Td (EMITENTE DA NFS-e) Tj ET
+1 g 153.35 719.54 144.28 18.99 re f
 BT /F1 7 Tf 156.35 723.54 Td (SITUACAO DA NFS-e) Tj ET
+1 g 297.92 719.54 144.28 18.99 re f
 BT /F1 7 Tf 300.92 723.54 Td (FINALIDADE) Tj ET
 endstream
 endobj
@@ -29,9 +39,9 @@ xref
 0000000009 00000 n 
 0000000058 00000 n 
 0000000115 00000 n 
-0000000219 00000 n 
+0000000293 00000 n 
 trailer
 << /Size 5 /Root 1 0 R >>
 startxref
-834
+1262
 %%EOF

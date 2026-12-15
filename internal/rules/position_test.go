@@ -24,8 +24,10 @@ var identificationFieldLabels = map[string]string{
 }
 
 type fieldOverride struct {
-	x, yTop float64
-	remove  bool
+	x, yTop       float64
+	width, height float64
+	remove        bool
+	noBox         bool
 }
 
 func identificationContent(overrides map[string]fieldOverride) string {
@@ -36,11 +38,23 @@ func identificationContent(overrides map[string]fieldOverride) string {
 			continue
 		}
 		left, top := f.left, f.top
+		width, height := f.width, f.height
 		if hasOverride {
 			left, top = ov.x, ov.yTop
+			if ov.width > 0 {
+				width = ov.width
+			}
+			if ov.height > 0 {
+				height = ov.height
+			}
+		}
+		yBottom := 842 - (top+height)*ptPerCm
+		if !hasOverride || !ov.noBox {
+			fmt.Fprintf(&b, "1 g %.2f %.2f %.2f %.2f re f\n",
+				left*ptPerCm, yBottom, width*ptPerCm, height*ptPerCm)
 		}
 		x := left*ptPerCm + 3
-		y := 842 - (top+f.height)*ptPerCm + 4
+		y := yBottom + 4
 		fmt.Fprintf(&b, "BT /F1 7 Tf %.2f %.2f Td (%s) Tj ET\n", x, y, identificationFieldLabels[f.name])
 	}
 	return b.String()
@@ -52,13 +66,52 @@ func TestR018IdentificationFieldPositions(t *testing.T) {
 	ok := buildTestDoc(t, testPage{content: identificationContent(nil)})
 	assertStatus(t, r.Evaluate(ok, nil), report.StatusPass)
 
-	moved := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
-		"Chave de Acesso da NFS-e": {x: 5.41, yTop: 2.27},
+	stroked := buildTestDoc(t, testPage{content: strings.ReplaceAll(identificationContent(nil), " re f", " re S")})
+	assertStatus(t, r.Evaluate(stroked, nil), report.StatusPass)
+
+	movedVertical := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
+		"Chave de Acesso da NFS-e": {x: 0.30, yTop: 2.27},
 	})})
-	res := r.Evaluate(moved, nil)
+	res := r.Evaluate(movedVertical, nil)
 	assertStatus(t, res, report.StatusFail)
 	if !strings.Contains(res.Evidence, "Chave de Acesso") || !strings.Contains(res.Evidence, "fora da posição") {
-		t.Errorf("evidência sem campo deslocado: %s", res.Evidence)
+		t.Errorf("evidência sem campo deslocado verticalmente: %s", res.Evidence)
+	}
+
+	movedHorizontal := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
+		"Número da NFS-e": {x: 5.41, yTop: 2.27},
+	})})
+	res = r.Evaluate(movedHorizontal, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Número da NFS-e") || !strings.Contains(res.Evidence, "fora da posição") {
+		t.Errorf("evidência sem deslocamento horizontal: %s", res.Evidence)
+	}
+
+	tooNarrow := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
+		"Número da NFS-e": {x: 0.30, yTop: 2.27, width: 3.00},
+	})})
+	res = r.Evaluate(tooNarrow, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Número da NFS-e") || !strings.Contains(res.Evidence, "tamanho mínimo") {
+		t.Errorf("evidência sem largura mínima: %s", res.Evidence)
+	}
+
+	tooShort := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
+		"Número da NFS-e": {x: 0.30, yTop: 2.27, height: 0.30},
+	})})
+	res = r.Evaluate(tooShort, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Número da NFS-e") || !strings.Contains(res.Evidence, "tamanho mínimo") {
+		t.Errorf("evidência sem altura mínima: %s", res.Evidence)
+	}
+
+	noBox := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
+		"Número da NFS-e": {noBox: true},
+	})})
+	res = r.Evaluate(noBox, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Número da NFS-e") || !strings.Contains(res.Evidence, "caixa") {
+		t.Errorf("evidência sem caixa ausente: %s", res.Evidence)
 	}
 
 	missing := buildTestDoc(t, testPage{content: identificationContent(map[string]fieldOverride{
@@ -97,7 +150,7 @@ func TestR018MutatedFixtureDetected(t *testing.T) {
 	}
 	res := r.Evaluate(doc, nil)
 	assertStatus(t, res, report.StatusFail)
-	if !strings.Contains(res.Evidence, "Chave de Acesso") {
-		t.Errorf("evidência sem o campo mutado: %s", res.Evidence)
+	if !strings.Contains(res.Evidence, "Número da NFS-e fora da posição") {
+		t.Errorf("evidência sem o campo mutado horizontalmente: %s", res.Evidence)
 	}
 }
