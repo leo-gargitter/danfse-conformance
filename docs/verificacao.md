@@ -3,6 +3,9 @@
 Passos para reproduzir localmente a verificação da release `v0.1.0` (NT 008 v1.02):
 
 ```bash
+task verify
+
+# ou manualmente:
 go build ./...
 go vet ./...
 go test -count=1 ./...

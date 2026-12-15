@@ -14,6 +14,14 @@ tasks:
     cmds:
       - test -z "$(gofmt -l .)"
       - go vet ./...
+  verify:
+    desc: Executa os critérios de aceite do marco M9
+    cmds:
+      - task: build
+      - task: vet
+      - task: test
+      - task: lint
+      - grep -q '^- \[x\] M9' NEXT.md
   release:
     desc: Valida o projeto e cria a tag anotada da release v0.1.0
     vars:

@@ -14,6 +14,8 @@ func TestReleaseTaskV010(t *testing.T) {
 	content := string(data)
 	for _, want := range []string{
 		"release:",
+		"verify:",
+		"grep -q '^- \\[x\\] M9' NEXT.md",
 		"VERSION: '{{default \"0.1.0\" .VERSION}}'",
 		"task: build",
 		"task: vet",
