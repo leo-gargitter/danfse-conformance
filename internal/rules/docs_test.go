@@ -89,3 +89,30 @@ func TestReleaseWorkflowV010(t *testing.T) {
 		}
 	}
 }
+
+func TestREADMEDocumentsUsageAndExitCodes(t *testing.T) {
+	data, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatalf("lendo README.md: %v", err)
+	}
+	content := string(data)
+	for _, want := range []string{
+		"--xml",
+		"--generator",
+		"--report",
+		"--json",
+		"--stc",
+		"--canhoto",
+		"rules",
+		"version",
+		"POST {base}/api/danfse",
+		"Exit code `0`",
+		"`1` quando ao",
+		"`2` para erros de uso",
+		"CGO_ENABLED=0",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("README.md sem %q", want)
+		}
+	}
+}
