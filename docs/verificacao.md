@@ -55,3 +55,8 @@ O comando deve imprimir `danfse-conformidade 0.1.0`. Para as demais plataformas,
 `danfse-conformidade_0.1.0_darwin_amd64.tar.gz`, `danfse-conformidade_0.1.0_darwin_arm64.tar.gz`,
 `danfse-conformidade_0.1.0_linux_arm64.tar.gz`, `danfse-conformidade_0.1.0_windows_amd64.zip`
 ou `danfse-conformidade_0.1.0_windows_arm64.zip`.
+
+## Última revalidação
+
+Revalidado em 15/12/2026: `go build ./...`, `go vet ./...` e `go test -count=1 ./...`
+verdes, com o marco M9 marcado como concluído em `NEXT.md`.
