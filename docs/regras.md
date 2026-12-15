@@ -1,7 +1,13 @@
 # Catálogo de regras
 
-Regras da NT 008 v1.02 implementadas em `internal/rules/catalog.go`. A coluna de seção
-indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a regra.
+Catálogo `R-001`..`R-018` implementado em `internal/rules/catalog.go`, com perfis
+parametrizados para a NT 008 **v1.02** (14/07/2026) e **v1.03** (02/12/2026). A CLI
+seleciona o perfil com `--nt 1.02|1.03` (default `1.03`) e declara a versão aplicada no
+campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em texto.
+
+## Regras por versão
+
+### NT 008 v1.02 (14/07/2026)
 
 | ID | Seção da NT | Severidade | Regra |
 |---|---|---|---|
@@ -10,7 +16,7 @@ indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a r
 | R-003 | 2.2.2 | erro | Margens entre o corpo impresso e a borda: 0,15–0,20 cm |
 | R-004 | 2.2.3 | erro | Borda da página 1 pt; linhas divisórias 0,5 pt |
 | R-005 | 2.2.3 | erro | Cabeçalho, títulos de bloco, "Emitente da NFS-e" e "Valor Líquido da NFS-e + IBS/CBS" com fundo cinza 5% |
-| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.1" (1.03) ou "DANFSe v2.0" (1.02) e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
+| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.0" e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
 | R-007 | 2.4.3 | erro | QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm |
 | R-008 | 2.4.3 | erro | Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif |
 | R-009 | 2.4.3 | erro | Texto do QR aponta para `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=` + chave |
@@ -19,10 +25,44 @@ indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a r
 | R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
 | R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
 | R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
-| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14 na NT 1.03) |
-| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional) |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares) |
+| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional) |
 | R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado |
 | R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
+
+### NT 008 v1.03 (02/12/2026)
+
+| ID | Seção da NT | Severidade | Regra |
+|---|---|---|---|
+| R-001 | 2.2 | erro | PDF tem exatamente 1 página |
+| R-002 | 2.2.1 | erro | Retrato, papel no mínimo A4 (210×297 mm = 595×842 pt) |
+| R-003 | 2.2.2 | erro | Margens entre o corpo impresso e a borda: 0,15–0,20 cm |
+| R-004 | 2.2.3 | erro | Borda da página 1 pt; linhas divisórias 0,5 pt |
+| R-005 | 2.2.3 | erro | Cabeçalho, títulos de bloco, "Emitente da NFS-e", "Valor Líquido da NFS-e + IBS/CBS" e "Dados do Simples Nacional" com fundo cinza 5% |
+| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.1" e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
+| R-007 | 2.4.3 | erro | QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm |
+| R-008 | 2.4.3 | erro | Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif |
+| R-009 | 2.4.3 | erro | Texto do QR aponta para `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=` + chave |
+| R-010 | 2.4.3 | erro | Com `<tpAmb>=2`, cabeçalho contém "NFS-e SEM VALIDADE JURÍDICA" em negrito 9 pt, vermelho |
+| R-011 | 2.1.1/2.4.5 | erro | Chave de acesso impressa em bloco único com 50 dígitos |
+| R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
+| R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
+| R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14) |
+| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional) |
+| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional) e nada é inventado |
+| R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
+
+### Diferenças entre 1.02 e 1.03
+
+| Item | NT 1.02 | NT 1.03 |
+|---|---|---|
+| Cabeçalho (R-006, NT 2.4.3) | "DANFSe v2.0" | "DANFSe v2.1" |
+| Bloco 2.1.11 | não existe | "Dados do Simples Nacional" (Receita Bruta, alíquotas e valores apurados de IBS e CBS) |
+| Renumeração | Valor Total, Informações Complementares e Canhoto sem deslocamento | Valor Total 2.1.12, Informações Complementares 2.1.13, Canhoto 2.1.14 |
+| Supressão (R-016, NT 2.3) | 2.3.1/2.3.2 | 2.3.2 cita `<indDest> = 0` e 2.3.3 permite suprimir o bloco Simples Nacional quando `<opSimpNac> = 1` |
+| Valores conferidos (R-017) | valores gerais | inclui `vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN` |
+| Seção 3 — DANFSe Especial | não existe | campos 3.1, formulário 3.2, supressões 3.3 e fontes 3.4, com Anexo II |
 
 ## Detalhamento
 
@@ -47,13 +87,14 @@ A borda da página deve ter 1 pt e as linhas divisórias 0,5 pt.
 ### R-005 — Fundos cinza 5% (NT 2.2.3)
 
 Cabeçalho, títulos de bloco, "Emitente da NFS-e" e "Valor Líquido da NFS-e +
-IBS/CBS" devem ser impressos sobre fundo cinza 5%.
+IBS/CBS" devem ser impressos sobre fundo cinza 5%. Na NT 1.03, o título
+"SIMPLES NACIONAL" (bloco 2.1.11) também exige o fundo cinza 5%.
 
 ### R-006 — Texto do cabeçalho (NT 2.4.3)
 
-O cabeçalho deve conter "DANFSe v2.1" (perfil NT 1.03, default) ou
-"DANFSe v2.0" (perfil NT 1.02, `--nt 1.02`) e "Documento Auxiliar da NFS-e"
-em negrito, 9 pt, fonte Arial.
+O cabeçalho deve conter "DANFSe v2.0" no perfil NT 1.02 (`--nt 1.02`) ou
+"DANFSe v2.1" no perfil NT 1.03 (`--nt 1.03`, default), além de "Documento
+Auxiliar da NFS-e", em negrito, 9 pt, fonte Arial.
 
 ### R-007 — Dimensão e posição do QR Code (NT 2.4.3)
 
@@ -82,7 +123,8 @@ A chave de acesso deve ser impressa em bloco único com 50 dígitos.
 
 ### R-012 — Títulos de bloco (NT 2.4)
 
-Os títulos de bloco devem usar 7 pt, negrito, Arial e caixa alta.
+Os títulos de bloco devem usar 7 pt, negrito, Arial e caixa alta. Na NT 1.03,
+inclui o título "SIMPLES NACIONAL".
 
 ### R-013 — Labels de campo (NT 2.4.2)
 
@@ -102,21 +144,24 @@ Nacional (Receita Bruta, Alíquota Total do IBS, Valor Apurado do IBS,
 Alíquota da CBS e Valor Apurado da CBS) também é exigido, salvo quando
 `<opSimpNac> = 1` (Não Optante), hipótese em que pode ser suprimido; a
 renumeração da 1.03 posiciona Valor Total em 2.1.12, Informações
-Complementares em 2.1.13 e Canhoto em 2.1.14.
+Complementares em 2.1.13 e Canhoto em 2.1.14. Na NT 1.02 não há bloco do
+Simples Nacional nem renumeração.
 
 ### R-016 — Supressões permitidas (NT 2.3)
 
 Blocos formalmente suprimidos devem trazer os textos de substituição previstos;
 o canhoto é opcional. Na NT 1.03, o item 2.3.3 permite suprimir o bloco
 Simples Nacional quando `<opSimpNac> = 1`; nos demais casos o bloco é
-obrigatório. Violações são reportadas como aviso.
+obrigatório, e o item 2.3.2 passa a citar explicitamente `<indDest> = 0`.
+Violações são reportadas como aviso.
 
 ### R-017 — Conferência com o XML (NT 2.1)
 
 Os valores impressos (CNPJ/CPF, número, datas e valores) devem conferir com o
 XML da NFS-e, sem dados inventados. Na NT 1.03, também são conferidos os
 valores e alíquotas do Simples Nacional (`vReceitaBrutaSN`, `pIBSSN`,
-`vIBSSN`, `pCBSSN`, `vCBSSN`) quando presentes no XML.
+`vIBSSN`, `pCBSSN`, `vCBSSN`) quando presentes no XML; o perfil 1.02 ignora
+esses campos.
 
 ### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
 
@@ -137,28 +182,23 @@ A lista vigente também pode ser consultada pela CLI:
 ```bash
 danfse-conformidade rules
 danfse-conformidade rules --json
+danfse-conformidade rules --nt 1.02 --json
 ```
 
-## NT 008 v1.03
+## Fixtures por versão
 
-O validador aceita o perfil `--nt 1.02|1.03` (default `1.03`) e declara a versão aplicada no
-campo `nt` do relatório. O marco M11 cobre o bloco **Dados do Simples Nacional**:
-
-- **2.1.11 Dados do Simples Nacional** (título impresso "SIMPLES NACIONAL"): campos
-  Receita Bruta no Simples Nacional, Alíquota Total do IBS no Simples Nacional, Valor
-  Apurado do IBS no Simples Nacional, Alíquota da CBS no Simples Nacional e Valor Apurado
-  da CBS no Simples Nacional. A renumeração da NT 1.03 posiciona Valor Total em 2.1.12,
-  Informações Complementares em 2.1.13 e Canhoto em 2.1.14 (R-015).
-- **2.3.3 Supressão do bloco Simples Nacional**: o bloco pode ser suprimido quando
-  `<opSimpNac> = 1` (Não Optante); nos demais casos é obrigatório (R-016).
-- **R-005/R-012/R-013** reconhecem o título e os labels do bloco Simples Nacional.
-- **R-017** confere também os valores e alíquotas do Simples Nacional quando presentes no XML
-  (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`).
-
-Os demais itens da NT 1.03 (DANFSe Especial, fixtures e documentação por versão) permanecem
-nos marcos M12–M13 em `NEXT.md`.
+- `fixtures/homologacao_nt102.xml` — NFS-e de homologação para o perfil NT 1.02
+  (`opSimpNac = 1`, sem dados do Simples Nacional).
+- `fixtures/homologacao_nt103.xml` — NFS-e de homologação para o perfil NT 1.03
+  (`opSimpNac = 2`, com `vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN` e `vCBSSN`).
+- `fixtures/cabecalho_nt102.pdf` — PDF de cabeçalho "DANFSe v2.0" (conforme na 1.02,
+  viola R-006 na 1.03).
+- `fixtures/cabecalho_nt103.pdf` — PDF de cabeçalho "DANFSe v2.1" (conforme na 1.03,
+  viola R-006 na 1.02).
+- `fixtures/homologacao.xml` e `fixtures/mutado_r018.pdf` — fixture geral e PDF mutado
+  que viola R-018.
 
 ## Referências
 
-- `docs/nt-008-se-cgnfse-danfse-v1-02.pdf` — NT 008 v1.02 (14/07/2026), base da v0.1.0.
-- `docs/nt-008-se-cgnfse-danfse-v1-03.pdf` — NT 008 v1.03 (02/12/2026), alvo dos marcos M10–M13.
+- `docs/nt-008-se-cgnfse-danfse-v1-02.pdf` — NT 008 v1.02 (14/07/2026).
+- `docs/nt-008-se-cgnfse-danfse-v1-03.pdf` — NT 008 v1.03 (02/12/2026).
