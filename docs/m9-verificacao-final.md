@@ -19,10 +19,12 @@ Todos os comandos devem terminar com código de saída `0`.
 ## Conferência da documentação e da release
 
 ```bash
+test -z "$(gofmt -l .)"
 go run ./cmd/danfse-conformidade version
 go run ./cmd/danfse-conformidade rules --json
 ```
 
+- `gofmt -l .` não deve listar nenhum arquivo.
 - `version` deve imprimir `danfse-conformidade 0.1.0`.
 - `rules --json` deve listar as regras `R-001` a `R-018`.
 - `README.md` documenta uso, flags, modos do gerador, relatório e download da release.
@@ -61,9 +63,9 @@ Para reproduzir a verificação de um PDF mutado e confirmar o exit code `1` com
 
 Os quatro critérios de aceite foram executados e passaram com código de saída `0`:
 `go build ./...`, `go vet ./...`, `go test -count=1 ./...` (todos os pacotes verdes) e
-`grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `version` imprimindo
-`danfse-conformidade 0.1.0`, `rules --json` listando as 18 regras (`R-001` a `R-018`) e a
-tag anotada `v0.1.0` presente no repositório.
+`grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `gofmt -l .` sem
+pendências, `version` imprimindo `danfse-conformidade 0.1.0`, `rules --json` listando as
+18 regras (`R-001` a `R-018`) e a tag anotada `v0.1.0` presente no repositório.
 
 A conferência da documentação e da release também passou: os links locais dos
 documentos do M9 resolvem e os critérios de aceite foram reproduzidos a partir da raiz
@@ -82,6 +84,9 @@ ok  github.com/leo-gargitter/danfse-conformidade/internal/pdf
 ok  github.com/leo-gargitter/danfse-conformidade/internal/report
 ok  github.com/leo-gargitter/danfse-conformidade/internal/rules
 ok  github.com/leo-gargitter/danfse-conformidade/internal/runner
+
+$ test -z "$(gofmt -l .)" && echo OK
+OK
 
 $ go run ./cmd/danfse-conformidade version
 danfse-conformidade 0.1.0
