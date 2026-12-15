@@ -55,6 +55,9 @@ func TestDocsReleaseV010(t *testing.T) {
 	if !strings.Contains(read("../../README.md"), "docs/regras.md") {
 		t.Error("README.md não referencia docs/regras.md")
 	}
+	if !strings.Contains(read("../../README.md"), "gh release download v0.1.0") {
+		t.Error("README.md não documenta o download da release v0.1.0")
+	}
 	if !strings.Contains(read("../../CHANGELOG.md"), "## v0.1.0") {
 		t.Error("CHANGELOG.md sem seção v0.1.0")
 	}
