@@ -71,6 +71,9 @@ Exemplo de saída JSON:
 O catálogo completo (`R-001` a `R-018`), com seção da NT, severidade e descrição, está em
 [`docs/regras.md`](docs/regras.md). As fontes da NT estão em `docs/`.
 
+Fixtures em `fixtures/`: `homologacao.xml` (NFS-e de homologação) e `mutado_r018.pdf`
+(PDF mutado que viola a regra `R-018`).
+
 ## Arquitetura
 
 - `cmd/danfse-conformidade` — CLI (`check`, `rules`).
