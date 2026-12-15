@@ -1,4 +1,4 @@
-// Package report define o esquema do relatório JSON e sua renderização em texto.
+// Package report define o esquema do relatório JSON e sua renderização em texto e HTML.
 package report
 
 import (
@@ -46,6 +46,9 @@ type Report struct {
 	XML           string       `json:"xml,omitempty"`
 	Generator     string       `json:"generator,omitempty"`
 	NT            string       `json:"nt,omitempty"`
+	ToolVersion   string       `json:"tool_version,omitempty"`
+	PDFSHA256     string       `json:"pdf_sha256,omitempty"`
+	XMLSHA256     string       `json:"xml_sha256,omitempty"`
 	Summary       Summary      `json:"summary"`
 	Results       []RuleResult `json:"results"`
 }
