@@ -1,7 +1,11 @@
 // Package rules mantém o catálogo de regras extraído da NT 008 v1.02.
 package rules
 
-import "github.com/leo-gargitter/danfse-conformidade/internal/report"
+import (
+	"fmt"
+
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
+)
 
 type Rule struct {
 	ID          string
@@ -12,13 +16,18 @@ type Rule struct {
 }
 
 func Catalog() []Rule {
+	return CatalogFor(DefaultVersion)
+}
+
+func CatalogFor(v Version) []Rule {
+	header := headerLabelFor(v)
 	return []Rule{
 		{"R-001", "2.2", report.SeverityError, "PDF tem exatamente 1 página", checkP01},
 		{"R-002", "2.2.1", report.SeverityError, "Retrato, papel no mínimo A4 (210×297 mm = 595×842 pt)", checkP02},
 		{"R-003", "2.2.2", report.SeverityError, "Margens entre o corpo impresso e a borda: 0,15–0,20 cm", checkP03},
 		{"R-004", "2.2.3", report.SeverityError, "Borda da página 1 pt; linhas divisórias 0,5 pt", checkP04},
 		{"R-005", "2.2.3", report.SeverityError, "Cabeçalho, títulos de bloco, \"Emitente da NFS-e\" e \"Valor Líquido da NFS-e + IBS/CBS\" com fundo cinza 5%", checkP05},
-		{"R-006", "2.4.3", report.SeverityError, "Cabeçalho contém \"DANFSe v2.0\" e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial", checkP06},
+		{"R-006", "2.4.3", report.SeverityError, fmt.Sprintf("Cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial", header), checkP06For(v)},
 		{"R-007", "2.4.3", report.SeverityError, "QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm", checkP07},
 		{"R-008", "2.4.3", report.SeverityError, "Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif", checkP08},
 		{"R-009", "2.4.3", report.SeverityError, "Texto do QR aponta para https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave= + chave", checkP09},

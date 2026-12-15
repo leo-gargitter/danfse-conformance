@@ -72,6 +72,7 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
 | `--json` | imprime o relatório JSON na saída padrão |
 | `--stc 0\|1\|2` | situação da NFS-e enviada ao gerador (0 válida, 1 substituída, 2 cancelada) |
 | `--canhoto true\|false` | solicita a inclusão ou não do canhoto |
+| `--nt 1.02\|1.03` | versão da NT 008 aplicada (default `1.03`) |
 
 ### Modos do gerador
 

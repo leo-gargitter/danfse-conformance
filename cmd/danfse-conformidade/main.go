@@ -45,10 +45,16 @@ func runRules(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("rules", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	asJSON := fs.Bool("json", false, "lista o catálogo em JSON")
+	ntArg := fs.String("nt", string(rules.DefaultVersion), "versão da NT 008: 1.02 ou 1.03")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	catalog := rules.Catalog()
+	ntVersion, err := rules.ParseVersion(*ntArg)
+	if err != nil {
+		fmt.Fprintln(stderr, "erro:", err)
+		return 2
+	}
+	catalog := rules.CatalogFor(ntVersion)
 	if *asJSON {
 		results := make([]report.RuleResult, 0, len(catalog))
 		for _, r := range catalog {
@@ -58,6 +64,7 @@ func runRules(args []string, stdout, stderr io.Writer) int {
 			})
 		}
 		rep := report.New("", "")
+		rep.NT = string(ntVersion)
 		rep.Results = results
 		if err := rep.WriteJSON(stdout); err != nil {
 			fmt.Fprintln(stderr, err)
@@ -86,7 +93,13 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	asJSON := fs.Bool("json", false, "imprime o relatório em JSON na saída padrão")
 	stc := fs.String("stc", "", "situação da NFS-e: 0 válida, 1 substituída ou 2 cancelada")
 	canhoto := fs.String("canhoto", "", "inclui o canhoto no DANFSe: true ou false")
+	ntArg := fs.String("nt", string(rules.DefaultVersion), "versão da NT 008: 1.02 ou 1.03")
 	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	ntVersion, err := rules.ParseVersion(*ntArg)
+	if err != nil {
+		fmt.Fprintln(stderr, "erro:", err)
 		return 2
 	}
 	if *xmlPath == "" {
@@ -132,8 +145,9 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	}
 
 	rep := report.New(*xmlPath, *generatorTarget)
+	rep.NT = string(ntVersion)
 	doc, parseErr := pdf.Parse(res.PDF)
-	for _, r := range rules.Catalog() {
+	for _, r := range rules.CatalogFor(ntVersion) {
 		if parseErr != nil {
 			rep.Add(report.RuleResult{
 				ID:          r.ID,

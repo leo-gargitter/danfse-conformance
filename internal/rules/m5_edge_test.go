@@ -13,7 +13,7 @@ func TestM5EdgeCases(t *testing.T) {
 	t.Run("R-006 mixed bold and regular runs", func(t *testing.T) {
 		res := "<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT >> " +
 			"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >> >> >>"
-		content := "BT /F1 9 Tf 20 810 Td (DANFSe ) Tj /F2 9 Tf (v2.0) Tj ET\n" +
+		content := "BT /F1 9 Tf 20 810 Td (DANFSe ) Tj /F2 9 Tf (v2.1) Tj ET\n" +
 			"BT /F1 9 Tf 20 798 Td (Documento Auxiliar da NFS-e) Tj ET"
 		doc := buildTestDoc(t, testPage{resources: res, content: content})
 		assertStatus(t, ruleByID(t, "R-006").Evaluate(doc, nil), report.StatusFail)

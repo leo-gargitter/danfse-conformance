@@ -19,7 +19,10 @@ func TestM9NextMarker(t *testing.T) {
 	if strings.Contains(content, "- [ ] M9 ") {
 		t.Error("NEXT.md ainda tem M9 pendente")
 	}
-	for _, m := range []string{"M10", "M11", "M12", "M13"} {
+	if !strings.Contains(content, "- [x] M10 ") {
+		t.Error("NEXT.md não marca M10 como concluído")
+	}
+	for _, m := range []string{"M11", "M12", "M13"} {
 		if !strings.Contains(content, "- [ ] "+m+" ") {
 			t.Errorf("NEXT.md não mantém %s pendente", m)
 		}

@@ -33,7 +33,7 @@ func TestR006HeaderTextStyle(t *testing.T) {
 	r := ruleByID(t, "R-006")
 	res := fontResource("ABCDEF+Arial-BoldMT")
 	okContent := strings.Join([]string{
-		"BT /F1 9 Tf 20 810 Td (DANFSe v2.0) Tj ET",
+		"BT /F1 9 Tf 20 810 Td (DANFSe v2.1) Tj ET",
 		"BT /F1 9 Tf 20 798 Td (Documento Auxiliar da NFS-e) Tj ET",
 	}, "\n")
 	ok := buildTestDoc(t, testPage{resources: res, content: okContent})
@@ -48,7 +48,7 @@ func TestR006HeaderTextStyle(t *testing.T) {
 	wrongFont := buildTestDoc(t, testPage{resources: fontResource("Helvetica-Bold"), content: okContent})
 	assertStatus(t, r.Evaluate(wrongFont, nil), report.StatusFail)
 
-	missing := buildTestDoc(t, testPage{resources: res, content: "BT /F1 9 Tf 20 810 Td (DANFSe v2.0) Tj ET"})
+	missing := buildTestDoc(t, testPage{resources: res, content: "BT /F1 9 Tf 20 810 Td (DANFSe v2.1) Tj ET"})
 	resMissing := r.Evaluate(missing, nil)
 	assertStatus(t, resMissing, report.StatusFail)
 	if !strings.Contains(resMissing.Evidence, "Documento Auxiliar") {
@@ -382,7 +382,7 @@ func TestR006HeaderPhrasesSplitAcrossRuns(t *testing.T) {
 	r := ruleByID(t, "R-006")
 	res := fontResource("ABCDEF+Arial-BoldMT")
 	content := strings.Join([]string{
-		"BT /F1 9 Tf 20 810 Td (DANFSe) Tj (v2.0) Tj ET",
+		"BT /F1 9 Tf 20 810 Td (DANFSe) Tj (v2.1) Tj ET",
 		"BT /F1 9 Tf 20 798 Td (Documento Auxiliar) Tj (da NFS-e) Tj ET",
 	}, "\n")
 	doc := buildTestDoc(t, testPage{resources: res, content: content})

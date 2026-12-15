@@ -9,7 +9,7 @@ import (
 func TestM5HeaderPhrasesIgnoreExtraWhitespace(t *testing.T) {
 	t.Run("R-006", func(t *testing.T) {
 		res := fontResource("ABCDEF+Arial-BoldMT")
-		content := "BT /F1 9 Tf 20 810 Td (DANFSe  v2.0) Tj ET\n" +
+		content := "BT /F1 9 Tf 20 810 Td (DANFSe  v2.1) Tj ET\n" +
 			"BT /F1 9 Tf 20 798 Td (Documento   Auxiliar da NFS-e) Tj ET"
 		doc := buildTestDoc(t, testPage{resources: res, content: content})
 		assertStatus(t, ruleByID(t, "R-006").Evaluate(doc, nil), report.StatusPass)

@@ -298,6 +298,7 @@ func isBlockTitle(norm string) bool {
 
 func isHeaderText(norm string) bool {
 	return strings.Contains(norm, "DANFSE V2.0") ||
+		strings.Contains(norm, "DANFSE V2.1") ||
 		strings.Contains(norm, "DOCUMENTO AUXILIAR DA NFS-E") ||
 		strings.Contains(norm, "SEM VALIDADE JURIDICA")
 }
