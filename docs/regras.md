@@ -36,3 +36,8 @@ A lista vigente também pode ser consultada pela CLI:
 danfse-conformidade rules
 danfse-conformidade rules --json
 ```
+
+## NT 008 v1.03
+
+O suporte dual às versões 1.02 e 1.03 da NT (`--nt 1.02|1.03`, default `1.03`) está previsto
+nos marcos M10–M13 em `NEXT.md`. A v0.1.0 cobre a NT 008 v1.02.
