@@ -417,3 +417,357 @@ func checkP05(doc *pdf.Document, _ []byte) Outcome {
 	}
 	return pass("cabeçalho, títulos de bloco e destaques com fundo cinza 5%")
 }
+
+var blockTitleNames = map[string]bool{
+	"IDENTIFICACAO":                            true,
+	"IDENTIFICACAO DA NFS-E":                   true,
+	"IDENTIFICACAO DO PRESTADOR":               true,
+	"DADOS DE IDENTIFICACAO DA NFS-E":          true,
+	"PRESTADOR DE SERVICOS":                    true,
+	"PRESTADOR DE SERVICO":                     true,
+	"DADOS DO PRESTADOR":                       true,
+	"TOMADOR DE SERVICOS":                      true,
+	"TOMADOR DE SERVICO":                       true,
+	"DADOS DO TOMADOR":                         true,
+	"DESTINATARIO":                             true,
+	"DESTINATARIO DA NFS-E":                    true,
+	"DESTINATARIO DO SERVICO":                  true,
+	"DADOS DO DESTINATARIO":                    true,
+	"INTERMEDIARIO":                            true,
+	"INTERMEDIARIO DO SERVICO":                 true,
+	"INTERMEDIARIO DO SERVICO PRESTADO":        true,
+	"SERVICO":                                  true,
+	"SERVICO PRESTADO":                         true,
+	"SERVICOS PRESTADOS":                       true,
+	"DADOS DO SERVICO":                         true,
+	"ISSQN":                                    true,
+	"TRIBUTOS MUNICIPAIS":                      true,
+	"TRIBUTOS INCIDENTES SOBRE O SERVICO":      true,
+	"TRIBUTOS FEDERAIS":                        true,
+	"FEDERAL":                                  true,
+	"IBS/CBS":                                  true,
+	"TOTAIS":                                   true,
+	"TOTAIS DA NFS-E":                          true,
+	"COMPLEMENTARES":                           true,
+	"INFORMACOES COMPLEMENTARES":               true,
+	"EMITENTE DA NFS-E":                        true,
+	"VALOR LIQUIDO DA NFS-E + IBS/CBS":         true,
+	"VALOR LIQUIDO DA NFS-E + IBS/CBS (TOTAL)": true,
+}
+
+var fieldLabelNames = map[string]bool{
+	"CNPJ":                            true,
+	"CPF":                             true,
+	"CNPJ/CPF":                        true,
+	"CPF/CNPJ":                        true,
+	"INSCRICAO MUNICIPAL":             true,
+	"INSCRICAO MUNICIPAL/ESTADUAL":    true,
+	"INSCRICAO ESTADUAL":              true,
+	"RAZAO SOCIAL":                    true,
+	"NOME":                            true,
+	"NOME/RAZAO SOCIAL":               true,
+	"NOME FANTASIA":                   true,
+	"ENDERECO":                        true,
+	"MUNICIPIO":                       true,
+	"UF":                              true,
+	"CEP":                             true,
+	"TELEFONE":                        true,
+	"E-MAIL":                          true,
+	"EMAIL":                           true,
+	"PAIS":                            true,
+	"NUMERO":                          true,
+	"NUMERO DA NFS-E":                 true,
+	"COMPETENCIA":                     true,
+	"COMPETENCIA DA NFS-E":            true,
+	"DATA DE EMISSAO":                 true,
+	"DATA DE EMISSAO DA NFS-E":        true,
+	"DATA E HORA DA EMISSAO":          true,
+	"DATA E HORA DA EMISSAO DA NFS-E": true,
+	"DATA DE COMPETENCIA":             true,
+	"SERIE":                           true,
+	"NUMERO DA DPS":                   true,
+	"SERIE DA DPS":                    true,
+	"DATA E HORA DA EMISSAO DA DPS":   true,
+	"CHAVE DE ACESSO":                 true,
+	"CHAVE DE ACESSO DA NFS-E":        true,
+	"EMITENTE":                        true,
+	"SITUACAO":                        true,
+	"SITUACAO DA NFS-E":               true,
+	"FINALIDADE":                      true,
+	"CODIGO DE TRIBUTACAO NACIONAL":   true,
+	"CODIGO DE TRIBUTACAO MUNICIPAL":  true,
+	"DESCRICAO DO SERVICO":            true,
+	"DESCRICAO":                       true,
+	"LOCAL DE PRESTACAO":              true,
+	"MUNICIPIO DE PRESTACAO":          true,
+	"PAIS DE PRESTACAO":               true,
+	"VALOR DO SERVICO":                true,
+	"VALOR TOTAL":                     true,
+	"VALOR LIQUIDO":                   true,
+	"VALOR LIQUIDO DA NFS-E":          true,
+	"BASE DE CALCULO":                 true,
+	"BASE DE CALCULO IBSCBS":          true,
+	"BASE DE CALCULO IBS/CBS":         true,
+	"ALIQUOTA":                        true,
+	"ALIQUOTA IBSCBS":                 true,
+	"ALIQUOTA IBS":                    true,
+	"ALIQUOTA CBS":                    true,
+	"VALOR DO ISSQN":                  true,
+	"VALOR DO ISSQN RETIDO":           true,
+	"ISSQN RETIDO":                    true,
+	"IRRF":                            true,
+	"INSS":                            true,
+	"PIS":                             true,
+	"COFINS":                          true,
+	"CSLL":                            true,
+	"VALOR IBS":                       true,
+	"VALOR CBS":                       true,
+	"VALOR TOTAL IBSCBS":              true,
+	"VALOR TOTAL IBS/CBS":             true,
+	"TOTAL DE RETENCOES":              true,
+	"TOTAL DE TRIBUTOS":               true,
+	"INFORMACOES COMPLEMENTARES":      true,
+	"OUTRAS INFORMACOES":              true,
+	"DOCUMENTO":                       true,
+}
+
+func trimLabelName(norm string) string {
+	norm = strings.TrimSpace(norm)
+	norm = strings.TrimSuffix(norm, ":")
+	return strings.TrimSpace(norm)
+}
+
+func isBlockTitleName(norm string) bool {
+	return blockTitleNames[trimLabelName(norm)]
+}
+
+func isBlock212Label(norm string) bool {
+	switch trimLabelName(norm) {
+	case "CHAVE DE ACESSO", "CHAVE DE ACESSO DA NFS-E",
+		"NUMERO DA NFS-E", "COMPETENCIA", "COMPETENCIA DA NFS-E",
+		"DATA DE EMISSAO", "DATA DE EMISSAO DA NFS-E",
+		"DATA E HORA DA EMISSAO", "DATA E HORA DA EMISSAO DA NFS-E",
+		"NUMERO DA DPS", "SERIE", "SERIE DA DPS",
+		"DATA E HORA DA EMISSAO DA DPS",
+		"EMITENTE DA NFS-E", "SITUACAO", "SITUACAO DA NFS-E", "FINALIDADE":
+		return true
+	}
+	return strings.HasPrefix(trimLabelName(norm), "DATA E HORA DA EMISSAO") ||
+		strings.HasPrefix(trimLabelName(norm), "DATA DE EMISSAO")
+}
+
+func isLabelRun(t pdf.TextRun) bool {
+	norm := normalizeText(t.Text)
+	if norm == "" || isHeaderText(norm) || isBlockTitleName(norm) {
+		return false
+	}
+	if strings.HasSuffix(norm, ":") {
+		return true
+	}
+	return fieldLabelNames[trimLabelName(norm)]
+}
+
+func isQRText(norm string) bool {
+	return strings.Contains(norm, "CONSULTE PELA CHAVE") ||
+		strings.Contains(norm, "CONSULTAPUBLICA") ||
+		strings.Contains(norm, "NFSE.GOV.BR") ||
+		strings.Contains(norm, "HTTP://") ||
+		strings.Contains(norm, "HTTPS://")
+}
+
+func isContentRun(t pdf.TextRun) bool {
+	norm := normalizeText(t.Text)
+	if norm == "" || isHeaderText(norm) || isBlockTitleName(norm) || isLabelRun(t) || isQRText(norm) {
+		return false
+	}
+	return true
+}
+
+func compactFontName(font string) string {
+	if i := strings.IndexByte(font, '+'); i >= 0 {
+		font = font[i+1:]
+	}
+	var b strings.Builder
+	for _, r := range strings.ToLower(font) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func isItalicFont(font string) bool {
+	n := compactFontName(font)
+	return strings.Contains(n, "italic") || strings.Contains(n, "oblique")
+}
+
+func isMicrosoftSansSerifFont(font string) bool {
+	if isMicrosoftSansFont(font) {
+		return true
+	}
+	n := compactFontName(font)
+	return strings.Contains(n, "microsoftsansserif") ||
+		strings.Contains(n, "mssansserif") ||
+		(strings.Contains(n, "microsoft") && strings.Contains(n, "sans") && strings.Contains(n, "serif"))
+}
+
+func isBlackColor(c pdf.Color) bool {
+	const tol = 0.02
+	return math.Abs(c.R) <= tol && math.Abs(c.G) <= tol && math.Abs(c.B) <= tol
+}
+
+func checkP12(doc *pdf.Document, _ []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	const tol = 0.25
+	const expectedSize = 7.0
+	var problems []string
+	count := 0
+	for _, p := range doc.Pages {
+		for _, t := range p.TextRuns {
+			norm := normalizeText(t.Text)
+			if !isBlockTitleName(norm) || isHeaderText(norm) {
+				continue
+			}
+			count++
+			text := strings.TrimSpace(t.Text)
+			if !isAllUpperTitle(t.Text) {
+				problems = append(problems, fmt.Sprintf("título %q não está em caixa alta", text))
+			}
+			if !isArialFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("título %q com fonte %q, esperado Arial", text, t.Font))
+			}
+			if !isBoldFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("título %q com fonte %q sem negrito", text, t.Font))
+			}
+			if math.Abs(t.Size-expectedSize) > tol {
+				problems = append(problems, fmt.Sprintf("título %q com %.2f pt, esperado 7 pt", text, t.Size))
+			}
+			if !isBlackColor(t.Color) {
+				problems = append(problems, fmt.Sprintf("título %q fora da cor preta", text))
+			}
+		}
+	}
+	if count == 0 {
+		return fail("nenhum título de bloco encontrado")
+	}
+	if len(problems) > 0 {
+		return fail(strings.Join(problems, "; "))
+	}
+	return pass(fmt.Sprintf("%d título(s) de bloco em 7 pt, negrito, Arial, caixa alta", count))
+}
+
+func checkP13(doc *pdf.Document, _ []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	const tol = 0.25
+	var problems []string
+	count := 0
+	for _, p := range doc.Pages {
+		for _, t := range p.TextRuns {
+			if !isLabelRun(t) {
+				continue
+			}
+			count++
+			text := strings.TrimSpace(t.Text)
+			norm := normalizeText(t.Text)
+			expectedSize := 6.0
+			if isBlock212Label(norm) {
+				expectedSize = 7.0
+				if !isAllUpperTitle(t.Text) {
+					problems = append(problems, fmt.Sprintf("label %q do bloco 2.1.2 não está em caixa alta", text))
+				}
+			}
+			if !isArialFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("label %q com fonte %q, esperado Arial", text, t.Font))
+			}
+			if !isBoldFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("label %q com fonte %q sem negrito", text, t.Font))
+			}
+			if math.Abs(t.Size-expectedSize) > tol {
+				problems = append(problems, fmt.Sprintf("label %q com %.2f pt, esperado %.0f pt", text, t.Size, expectedSize))
+			}
+			if !isBlackColor(t.Color) {
+				problems = append(problems, fmt.Sprintf("label %q fora da cor preta", text))
+			}
+		}
+	}
+	if count == 0 {
+		return fail("nenhum label de campo encontrado")
+	}
+	if len(problems) > 0 {
+		return fail(strings.Join(problems, "; "))
+	}
+	return pass(fmt.Sprintf("%d label(s) de campo com fonte/tamanho conforme", count))
+}
+
+type textRunKey struct {
+	text, font string
+	size       float64
+	x, y       float64
+	r, g, b    float64
+}
+
+func textRunKeyOf(t pdf.TextRun) textRunKey {
+	return textRunKey{
+		text: t.Text,
+		font: t.Font,
+		size: t.Size,
+		x:    t.X,
+		y:    t.Y,
+		r:    t.Color.R,
+		g:    t.Color.G,
+		b:    t.Color.B,
+	}
+}
+
+func qrComplementRunKeys(p pdf.Page) map[textRunKey]bool {
+	keys := make(map[textRunKey]bool)
+	for _, c := range findComplementClusters(p) {
+		for _, r := range c.runs {
+			keys[textRunKeyOf(r)] = true
+		}
+	}
+	return keys
+}
+
+func checkP14(doc *pdf.Document, _ []byte) Outcome {
+	if doc == nil || len(doc.Pages) == 0 {
+		return fail("PDF sem páginas")
+	}
+	const tol = 0.25
+	const expectedSize = 7.0
+	var problems []string
+	count := 0
+	for _, p := range doc.Pages {
+		qrComplement := qrComplementRunKeys(p)
+		for _, t := range p.TextRuns {
+			if !isContentRun(t) || qrComplement[textRunKeyOf(t)] {
+				continue
+			}
+			count++
+			text := strings.TrimSpace(t.Text)
+			if !isMicrosoftSansSerifFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("conteúdo %q com fonte %q, esperado Microsoft Sans Serif", text, t.Font))
+			}
+			if isBoldFont(t.Font) || isItalicFont(t.Font) {
+				problems = append(problems, fmt.Sprintf("conteúdo %q com fonte %q fora do formato normal", text, t.Font))
+			}
+			if math.Abs(t.Size-expectedSize) > tol {
+				problems = append(problems, fmt.Sprintf("conteúdo %q com %.2f pt, esperado 7 pt", text, t.Size))
+			}
+			if !isBlackColor(t.Color) {
+				problems = append(problems, fmt.Sprintf("conteúdo %q fora da cor preta", text))
+			}
+		}
+	}
+	if count == 0 {
+		return fail("nenhum conteúdo de campo encontrado")
+	}
+	if len(problems) > 0 {
+		return fail(strings.Join(problems, "; "))
+	}
+	return pass(fmt.Sprintf("%d conteúdo(s) em 7 pt, normal, Microsoft Sans Serif", count))
+}
