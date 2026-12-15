@@ -147,3 +147,13 @@ func TestM15CatalogDescreveCampos(t *testing.T) {
 		}
 	}
 }
+
+func TestM15TagsVaziasPermitemSupressao(t *testing.T) {
+	r15 := ruleForNT(t, Version103, "R-015")
+	base := buildTestDoc(t, testPage{content: linesContent(m15Lines())})
+	xmlData := []byte(`<NFSe><infNFSe><DPS><infDPS><prest><regTrib><opSimpNac>1</opSimpNac><regApIBSCBSSN>  </regApIBSCBSSN></regTrib></prest><serv><cServ><cAtvSN></cAtvSN></cServ></serv></infDPS></DPS></infNFSe></NFSe>`)
+	assertStatus(t, r15.Evaluate(base, xmlData), report.StatusPass)
+
+	r17 := ruleForNT(t, Version103, "R-017")
+	assertStatus(t, r17.Evaluate(base, xmlData), report.StatusPass)
+}
