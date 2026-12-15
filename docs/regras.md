@@ -24,6 +24,95 @@ indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a r
 | R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado |
 | R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
 
+## Detalhamento
+
+### R-001 — Quantidade de páginas (NT 2.2)
+
+O documento deve ter exatamente uma página.
+
+### R-002 — Formato e orientação (NT 2.2.1)
+
+A página deve estar em retrato e ter, no mínimo, A4 (210×297 mm, equivalentes a
+595×842 pt), considerando a rotação declarada no PDF.
+
+### R-003 — Margens (NT 2.2.2)
+
+O corpo impresso (texto, linhas, retângulos e imagens) deve manter margens de
+0,15 a 0,20 cm em relação à borda da página.
+
+### R-004 — Espessura de bordas e linhas divisórias (NT 2.2.3)
+
+A borda da página deve ter 1 pt e as linhas divisórias 0,5 pt.
+
+### R-005 — Fundos cinza 5% (NT 2.2.3)
+
+Cabeçalho, títulos de bloco, "Emitente da NFS-e" e "Valor Líquido da NFS-e +
+IBS/CBS" devem ser impressos sobre fundo cinza 5%.
+
+### R-006 — Texto do cabeçalho (NT 2.4.3)
+
+O cabeçalho deve conter "DANFSe v2.0" e "Documento Auxiliar da NFS-e" em
+negrito, 9 pt, fonte Arial.
+
+### R-007 — Dimensão e posição do QR Code (NT 2.4.3)
+
+O QR Code deve ter no mínimo 1,52×1,52 cm e estar posicionado em X=17,48 cm e
+Y=1,67 cm.
+
+### R-008 — Texto complementar do QR Code (NT 2.4.3)
+
+O texto complementar do QR Code deve ter 3 linhas, 6 pt, fonte Microsoft Sans
+Serif.
+
+### R-009 — URL de consulta pública (NT 2.4.3)
+
+O texto codificado no QR Code deve apontar para
+`https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=` seguido da chave de
+acesso.
+
+### R-010 — Marca de homologação (NT 2.4.3)
+
+Quando `<tpAmb>` for `2`, o cabeçalho deve conter "NFS-e SEM VALIDADE
+JURÍDICA" em negrito, 9 pt, na cor vermelha.
+
+### R-011 — Chave de acesso (NT 2.1.1/2.4.5)
+
+A chave de acesso deve ser impressa em bloco único com 50 dígitos.
+
+### R-012 — Títulos de bloco (NT 2.4)
+
+Os títulos de bloco devem usar 7 pt, negrito, Arial e caixa alta.
+
+### R-013 — Labels de campo (NT 2.4.2)
+
+Os labels de campo devem usar 6 pt e negrito; nos campos do bloco 2.1.2,
+7 pt e caixa alta.
+
+### R-014 — Conteúdo dos campos (NT 2.4.3/2.4.4)
+
+O conteúdo dos campos deve usar 7 pt, peso normal e fonte Microsoft Sans Serif.
+
+### R-015 — Campos mínimos por bloco (NT 2.1.x)
+
+Devem estar presentes os campos mínimos dos blocos Identificação, Prestador,
+Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS,
+Totais e Complementares.
+
+### R-016 — Supressões permitidas (NT 2.3)
+
+Blocos formalmente suprimidos devem trazer os textos de substituição previstos;
+o canhoto é opcional. Violações são reportadas como aviso.
+
+### R-017 — Conferência com o XML (NT 2.1)
+
+Os valores impressos (CNPJ/CPF, número, datas e valores) devem conferir com o
+XML da NFS-e, sem dados inventados.
+
+### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
+
+Os campos do bloco de identificação devem respeitar posição e tamanho mínimo
+da tabela 2.4.5.
+
 ## Severidade e exit code
 
 - `erro` (`FAIL`) faz o `check` retornar exit code `1`.
