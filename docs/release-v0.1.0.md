@@ -30,6 +30,15 @@ tar -xzf danfse-conformidade_0.1.0_linux_amd64.tar.gz
 ./danfse-conformidade version
 ```
 
+## Checklist de verificação
+
+- [ ] `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `task lint` verdes.
+- [ ] `NEXT.md` com M9 marcado como concluído.
+- [ ] Tag anotada `v0.1.0` criada com `task release` e enviada ao remoto.
+- [ ] Workflow `release.yml` publicou os seis pacotes (`.tar.gz`/`.zip`) e `checksums.txt`.
+- [ ] `sha256sum -c checksums.txt --ignore-missing` confere os artefatos baixados.
+- [ ] `./danfse-conformidade version` imprime `0.1.0`.
+
 ## Limitações conhecidas
 
 - Suporte dual às NTs 1.02 e 1.03 (`--nt 1.02|1.03`, default `1.03`) está previsto para
