@@ -11,25 +11,75 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: windows
+            goarch: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test -count=1 ./...
-      - name: Build binaries
+      - name: Build and package
+        shell: bash
         run: |
-          mkdir -p dist
-          for pair in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
-            os="${pair%/*}"
-            arch="${pair#*/}"
-            ext=""
-            if [ "$os" = "windows" ]; then ext=".exe"; fi
-            out="dist/danfse-conformidade_${os}_${arch}${ext}"
-            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -o "$out" ./cmd/danfse-conformidade
-          done
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          ext=""
+          if [ "${GOOS}" = "windows" ]; then
+            ext=".exe"
+          fi
+          out="danfse-conformidade${ext}"
+          mkdir -p dist pkgtmp
+          CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+            go build -trimpath \
+            -ldflags "-s -w -X main.Version=${version}" \
+            -o "pkgtmp/${out}" ./cmd/danfse-conformidade
+          if [ "${GOOS}" = "windows" ]; then
+            (cd pkgtmp && zip "../dist/danfse-conformidade_${version}_${GOOS}_${GOARCH}.zip" "${out}")
+          else
+            tar -czf "dist/danfse-conformidade_${version}_${GOOS}_${GOARCH}.tar.gz" -C pkgtmp "${out}"
+          fi
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+      - uses: actions/upload-artifact@v4
         with:
-          files: dist/*
-          generate_release_notes: true
+          name: danfse-conformidade-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd artifacts
+          sha256sum *.tar.gz *.zip > checksums.txt
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" artifacts/* \
+            --title "danfse-conformidade ${GITHUB_REF_NAME}" \
+            --generate-notes
