@@ -81,3 +81,5 @@ Revalidação no worktree `devloop/t20261215T085419-f9a62bbd` (15/12/2026): apó
 Revalidação no worktree `devloop/t20261215T085619-9fc7ba23` (15/12/2026): `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md` passaram com a documentação e a release `v0.1.0` já integradas à `main`.
 
 Revalidação no worktree `devloop/t20261215T085900-aa3962ab` (15/12/2026): branch realinhado à `origin/main` e os quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram novamente.
+
+Revalidação no worktree `devloop/t20261215T090101-13ce1e42` (15/12/2026): branch realinhado à `origin/main` e os quatro critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) passaram novamente.
