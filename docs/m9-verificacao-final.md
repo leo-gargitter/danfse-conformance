@@ -1,7 +1,7 @@
 # Verificação final do marco M9
 
 Este documento consolida a verificação da entrega do marco M9 (README/docs finais e
-release `v0.1.0`) antes da criação da tag.
+release `v0.1.0`).
 
 ## Critérios de aceite
 
@@ -64,56 +64,9 @@ Para reproduzir a verificação de um PDF mutado e confirmar o exit code `1` com
 Os quatro critérios de aceite foram executados e passaram com código de saída `0`:
 `go build ./...`, `go vet ./...`, `go test -count=1 ./...` (todos os pacotes verdes) e
 `grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `gofmt -l .` sem
-pendências, `version` imprimindo `danfse-conformidade 0.1.0`, `rules --json` listando as
-18 regras (`R-001` a `R-018`) e a tag anotada `v0.1.0` presente no repositório.
+pendências, `version` imprimindo `danfse-conformidade 0.1.0` e `rules --json` listando as
+18 regras (`R-001` a `R-018`).
 
-A conferência da documentação e da release também passou: os links locais dos
-documentos do M9 resolvem e os critérios de aceite foram reproduzidos a partir da raiz
-do repositório.
-
-### Evidências coletadas
-
-```text
-$ go build ./...
-$ go vet ./...
-$ go test -count=1 ./...
-ok  github.com/leo-gargitter/danfse-conformidade/cmd/danfse-conformidade
-ok  github.com/leo-gargitter/danfse-conformidade/fixtures
-ok  github.com/leo-gargitter/danfse-conformidade/internal/generator
-ok  github.com/leo-gargitter/danfse-conformidade/internal/pdf
-ok  github.com/leo-gargitter/danfse-conformidade/internal/report
-ok  github.com/leo-gargitter/danfse-conformidade/internal/rules
-ok  github.com/leo-gargitter/danfse-conformidade/internal/runner
-
-$ test -z "$(gofmt -l .)" && echo OK
-OK
-
-$ go run ./cmd/danfse-conformidade version
-danfse-conformidade 0.1.0
-
-$ grep -q '^- \[x\] M9' NEXT.md && echo OK
-OK
-```
-
-O relatório `rules --json` lista `R-001` a `R-018` com `schema_version` `1`, e a tag
-anotada `v0.1.0` está presente no repositório local.
-
-## Re-verificação na branch do devloop
-
-Os quatro critérios de aceite foram executados novamente a partir da raiz do repositório
-sobre o estado atual de `main` (já com a entrega do M9 integrada), todos com código de
-saída `0`: `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `gofmt -l .` sem
-pendências, `version` imprimindo `danfse-conformidade 0.1.0` e a tag anotada `v0.1.0`
-presente no repositório.
-
-## Confirmação final da entrega M9
-
-A branch de trabalho foi alinhada à `main` vigente (com a entrega do M9 já integrada) e os
-critérios de aceite foram reexecutados: `go build ./...`, `go vet ./...`,
-`go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`, todos com código de saída `0`.
-A documentação final (`README.md`, `docs/regras.md`, `docs/release-v0.1.0.md`,
-`docs/verificacao.md` e `docs/m9-entrega.md`) permanece consistente com a release `v0.1.0`.
-
-A branch de trabalho foi reconciliada com a `main` vigente sem alterar a branch base, e os
-critérios de aceite foram reexecutados com sucesso sobre o estado final.
+O teste `TestReleaseBuildMatchesGoReleaserConfig` compila o binário com as mesmas
+`ldflags` do `.goreleaser.yaml`, confere a versão injetada e valida o catálogo completo
+exposto pela CLI. Os links locais dos documentos do M9 resolvem.
