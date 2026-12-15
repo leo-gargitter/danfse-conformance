@@ -72,3 +72,42 @@ func TestExitCodeAndText(t *testing.T) {
 		t.Errorf("ExitCode sem FAIL = %d", ok.ExitCode())
 	}
 }
+
+func TestWriteHTML(t *testing.T) {
+	r := New("nota.xml", "http://127.0.0.1:8080")
+	r.NT = "1.02"
+	r.ToolVersion = "0.1.0"
+	r.PDFSHA256 = "abc123"
+	r.XMLSHA256 = "def456"
+	r.Add(RuleResult{ID: "R-001", Section: "2.2", Severity: SeverityError, Description: "uma página", Status: StatusPass})
+	r.Add(RuleResult{ID: "R-002", Section: "2.2.1", Severity: SeverityError, Description: "A4", Status: StatusFail, Evidence: `<script>alert("x")</script>`})
+	r.Add(RuleResult{ID: "R-003", Section: "2.2.2", Severity: SeverityWarn, Description: "margens", Status: StatusSkip})
+
+	var buf bytes.Buffer
+	if err := r.WriteHTML(&buf); err != nil {
+		t.Fatal(err)
+	}
+	html := buf.String()
+	for _, want := range []string{
+		"<!DOCTYPE html>",
+		"NT aplicada</dt><dd>1.02",
+		"http://127.0.0.1:8080",
+		"nota.xml",
+		"status-PASS", "status-FAIL", "status-SKIP",
+		"danfse-conformidade 0.1.0",
+		"abc123", "def456",
+		"&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt;",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("HTML sem %q", want)
+		}
+	}
+	if strings.Contains(html, `<script>alert`) || strings.Contains(html, `<script>`) {
+		t.Error("evidência não foi escapada no HTML")
+	}
+	for _, forbidden := range []string{`<link`, `<script src`, `src="http`, `href="http`, `@import`, "url("} {
+		if strings.Contains(html, forbidden) {
+			t.Errorf("HTML contém recurso externo ou tag proibida %q", forbidden)
+		}
+	}
+}

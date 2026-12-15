@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de conformidade DANFSe</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: Arial, Helvetica, sans-serif; color: #1f2937; background: #f3f4f6; }
+  main { max-width: 1200px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h1 { margin: 0 0 16px; font-size: 24px; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin-bottom: 24px; font-size: 14px; }
+  .meta dt { font-weight: bold; color: #4b5563; }
+  .meta dd { margin: 0; word-break: break-all; }
+  .summary { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .summary div { flex: 1 1 140px; border-radius: 8px; padding: 16px; text-align: center; border: 1px solid #e5e7eb; }
+  .summary .count { display: block; font-size: 40px; font-weight: bold; line-height: 1; }
+  .summary .label { display: block; margin-top: 4px; font-size: 14px; font-weight: bold; letter-spacing: .05em; }
+  .summary .pass { background: #ecfdf5; color: #047857; }
+  .summary .fail { background: #fef2f2; color: #b91c1c; }
+  .summary .skip { background: #f3f4f6; color: #4b5563; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #4b5563; }
+  td.evidence { word-break: break-word; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: bold; font-size: 12px; }
+  .status-PASS { background: #d1fae5; color: #047857; }
+  .status-FAIL { background: #fee2e2; color: #b91c1c; }
+  .status-SKIP { background: #e5e7eb; color: #4b5563; }
+  footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280; word-break: break-all; }
+  footer p { margin: 4px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Relatório de conformidade DANFSe</h1>
+  <dl class="meta">
+    <dt>Data</dt><dd>2026-12-15 18:07:40 UTC</dd>
+    <dt>NT aplicada</dt><dd>1.02</dd>
+    <dt>Origem do PDF</dt><dd>arquivo: /tmp/hom.pdf</dd>
+    <dt>XML</dt><dd>fixtures/homologacao.xml</dd>
+  </dl>
+  <section class="summary" aria-label="Resumo">
+    <div class="pass"><span class="count">6</span><span class="label">PASS</span></div>
+    <div class="fail"><span class="count">12</span><span class="label">FAIL</span></div>
+    <div class="skip"><span class="count">0</span><span class="label">SKIP</span></div>
+  </section>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Seção NT</th>
+        <th>Severidade</th>
+        <th>Status</th>
+        <th>Descrição</th>
+        <th>Evidência</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>R-001</td>
+        <td>2.2</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>PDF tem exatamente 1 página</td>
+        <td class="evidence">PDF tem exatamente 1 página</td>
+      </tr>
+      <tr>
+        <td>R-002</td>
+        <td>2.2.1</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>Retrato, papel no mínimo A4 (210×297 mm = 595×842 pt)</td>
+        <td class="evidence">retrato, 595.3×841.9 pt (≥ A4)</td>
+      </tr>
+      <tr>
+        <td>R-003</td>
+        <td>2.2.2</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>Margens entre o corpo impresso e a borda: 0,15–0,20 cm</td>
+        <td class="evidence">margens entre 0,15 e 0,20 cm</td>
+      </tr>
+      <tr>
+        <td>R-004</td>
+        <td>2.2.3</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>Borda da página 1 pt; linhas divisórias 0,5 pt</td>
+        <td class="evidence">borda de 1 pt e linhas divisórias de 0,5 pt</td>
+      </tr>
+      <tr>
+        <td>R-005</td>
+        <td>2.2.3</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Cabeçalho, títulos de bloco, &#34;Emitente da NFS-e&#34; e &#34;Valor Líquido da NFS-e &#43; IBS/CBS&#34; com fundo cinza 5%</td>
+        <td class="evidence">título de bloco &#34;RUA DO INTERMEDIARIO, 300, BELA VISTA&#34; sem fundo cinza 5%; título de bloco &#34;BC ISSQN&#34; sem fundo cinza 5%; título de bloco &#34;VALOR DA OPERAÇÃO / SERVIÇO&#34; sem fundo cinza 5%; título de bloco &#34;INFORMAÇÕES COMPLEMENTARES&#34; sem fundo cinza 5%; título de bloco &#34;IDENTIFICAÇÃO E ASSINATURA&#34; sem fundo cinza 5%</td>
+      </tr>
+      <tr>
+        <td>R-006</td>
+        <td>2.4.3</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Cabeçalho contém &#34;DANFSe v2.0&#34; e &#34;Documento Auxiliar da NFS-e&#34; em negrito, 9 pt, Arial</td>
+        <td class="evidence">texto &#34;DANFSe v2.0&#34; encontrado, mas estilo incorreto: &#34;DANFSe v2.0&#34; com fonte &#34;Helvetica-Bold&#34;, 9.00 pt, cor RGB(0.00,0.00,0.00); texto &#34;Documento Auxiliar da NFS-e&#34; encontrado, mas estilo incorreto: &#34;Documento Auxiliar da NFS-e&#34; com fonte &#34;Helvetica-Bold&#34;, 9.00 pt, cor RGB(0.00,0.00,0.00)</td>
+      </tr>
+      <tr>
+        <td>R-007</td>
+        <td>2.4.3</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm</td>
+        <td class="evidence">QR Code com 4.00×0.85 cm, mínimo 1.52×1.52 cm; QR Code em X=0.49 cm / Y=0.44 cm, esperado X=17.48 cm / Y=1.67 cm</td>
+      </tr>
+      <tr>
+        <td>R-008</td>
+        <td>2.4.3</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif</td>
+        <td class="evidence">texto complementar do QR &#34;A autenticidade desta NFS-e pode ser verificada&#34; com fonte &#34;Helvetica&#34; em 6.00 pt, esperado Microsoft Sans Serif 6 pt</td>
+      </tr>
+      <tr>
+        <td>R-009</td>
+        <td>2.4.3</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Texto do QR aponta para https://www.nfse.gov.br/ConsultaPublica/?tpc=1&amp;chave= &#43; chave</td>
+        <td class="evidence">não foi possível decodificar o QR Code para validar a URL esperada &#34;https://www.nfse.gov.br/ConsultaPublica/?tpc=1&amp;chave=35503082262626262000113000000000010326110000001035&#34;: imagem &#34;Im1&#34;: NotFoundException: startSize = 0</td>
+      </tr>
+      <tr>
+        <td>R-010</td>
+        <td>2.4.3</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>Com &lt;tpAmb&gt;=2, cabeçalho contém &#34;NFS-e SEM VALIDADE JURÍDICA&#34; em negrito 9 pt, vermelho</td>
+        <td class="evidence">tpAmb=2 e cabeçalho contém &#34;NFS-e SEM VALIDADE JURÍDICA&#34; em negrito 9 pt vermelho</td>
+      </tr>
+      <tr>
+        <td>R-011</td>
+        <td>2.1.1/2.4.5</td>
+        <td>erro</td>
+        <td><span class="status status-PASS">PASS</span></td>
+        <td>Chave de acesso impressa em bloco único com 50 dígitos</td>
+        <td class="evidence">chave de acesso impressa em bloco único de 50 dígitos</td>
+      </tr>
+      <tr>
+        <td>R-012</td>
+        <td>2.4</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Títulos de bloco: 7 pt, negrito, Arial, caixa alta</td>
+        <td class="evidence">título &#34;EMITENTE DA NFS-e&#34; não está em caixa alta; título &#34;EMITENTE DA NFS-e&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;INTERMEDIÁRIO DA OPERAÇÃO&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;SERVIÇO PRESTADO&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;TRIBUTAÇÃO FEDERAL (EXCETO CBS)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;TRIBUTAÇÃO IBS / CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;VALOR TOTAL DA NFS-E&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;VALOR LÍQUIDO DA NFS-e &#43; IBS/CBS&#34; não está em caixa alta; título &#34;VALOR LÍQUIDO DA NFS-e &#43; IBS/CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; título &#34;VALOR LÍQUIDO DA NFS-e &#43; IBS/CBS&#34; com 6.00 pt, esperado 7 pt; título &#34;INFORMAÇÕES COMPLEMENTARES&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial</td>
+      </tr>
+      <tr>
+        <td>R-013</td>
+        <td>2.4.2</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2)</td>
+        <td class="evidence">label &#34;CHAVE DE ACESSO DA NFS-E&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;NÚMERO DA NFS-E&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;COMPETÊNCIA DA NFS-E&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;DATA E HORA DA EMISSÃO DA NFS-E&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;NÚMERO DA DPS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;SÉRIE DA DPS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;DATA E HORA DA EMISSÃO DA DPS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;SITUAÇÃO DA NFS-e&#34; do bloco 2.1.2 não está em caixa alta; label &#34;SITUAÇÃO DA NFS-e&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;FINALIDADE&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;CNPJ / CPF / NIF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Telefone&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Nome / Nome Empresarial&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Município / Sigla UF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Código IBGE / CEP&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Endereço&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;E-mail&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;CNPJ / CPF / NIF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Telefone&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Nome / Nome Empresarial&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Município / Sigla UF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Código IBGE / CEP&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Endereço&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;E-mail&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;CNPJ / CPF / NIF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Telefone&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Nome / Nome Empresarial&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Município / Sigla UF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Código IBGE / CEP&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Endereço&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;E-mail&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Código da NBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Descrição do Serviço&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Desconto Incondicionado&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;IRRF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Contribuição Previdenciária - Retida&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Contribuições Sociais - Retidas&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;PIS - Débito Apuração Própria&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;COFINS - Débito Apuração Própria&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Descrição Contrib. Sociais - Retidas&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;CST / cClassTrib&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Indicador de Operação / Código IBGE Incidência / Município Incidência / Sigla UF&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Red. Alíquota IBS / Red. Alíquota CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Alíq. Efetiva Municipal - IBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Valor Apurado Municipal - IBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Alíq. Efetiva Estadual - IBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Valor Apurado Estadual - IBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Valor Total Apurado - IBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Alíquota - CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Alíquota Efetiva - CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Valor Total Apurado - CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Desconto Incondicionado&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Desconto Condicionado&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;VALOR LÍQUIDO DA NFS-e&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;Total do IBS/CBS&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial; label &#34;DATA CIENTIFICAÇÃO:&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Arial</td>
+      </tr>
+      <tr>
+        <td>R-014</td>
+        <td>2.4.3/2.4.4</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Conteúdo: 7 pt, normal, Microsoft Sans Serif</td>
+        <td class="evidence">conteúdo &#34;Município: São Paulo - SP&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Município: São Paulo - SP&#34; com 8.00 pt, esperado 7 pt; conteúdo &#34;Ambiente Gerador: Ambiente de Homologação&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Ambiente Gerador: Ambiente de Homologação&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;Tipo de Ambiente: Homologação&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Tipo de Ambiente: Homologação&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;35503082262626262000113000000000010326110000001035&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;103&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;25/11/2026&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;25/11/2026 10:15:00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;103&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;00001&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;25/11/2026 09:30:00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Prestador&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;NFS-e Regular&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;PRESTADOR / FORNECEDOR&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;PRESTADOR / FORNECEDOR&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;62.626.262/0001-13&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;12345&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;(12) 3123-0000&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;PRESTADORA FICTICIA LTDA&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;São Paulo / SP&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;3550308 / 01.001-000&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;RUA DAS FIXTURES, 100, CENTRO&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;fiscal@prestadora.example&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Simples Nacional na Data de Competência&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Simples Nacional na Data de Competência&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Simples Nacional na Data de Competência&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;1 - Não Optante&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Regime de Apuração Tributária pelo SN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Regime de Apuração Tributária pelo SN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Regime de Apuração Tributária pelo SN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;TOMADOR / ADQUIRENTE&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;TOMADOR / ADQUIRENTE&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;51.515.151/0001-13&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;TOMADORA FICTICIA LTDA&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;São Paulo / SP&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;3550308 / 01.001-000&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;AVENIDA DO TOMADOR, 200, SE&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;compras@tomadora.example&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e&#34; com 7.50 pt, esperado 7 pt; conteúdo &#34;73.737.373/0001-13&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Indicador Municipal (Inscrição)&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;INTERMEDIARIA FICTICIA LTDA&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;São Paulo / SP&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;3550308 / 01.310-200&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;RUA DO INTERMEDIARIO, 300, BELA VISTA&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;financeiro@intermediaria.example&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Código de Tributação Nacional / Municipal&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Código de Tributação Nacional / Municipal&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Código de Tributação Nacional / Municipal&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;17.01.01&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;1.1806.20.00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Local da Prestação / Sigla UF / País&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Local da Prestação / Sigla UF / País&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Local da Prestação / Sigla UF / País&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;São Paulo / SP / BR&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Assessoria ou consultoria de qualquer natureza, não contida em outros itens desta lista.&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Consultoria tributaria sobre a Reforma Tributaria&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;TRIBUTAÇÃO MUNICIPAL (ISSQN)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;TRIBUTAÇÃO MUNICIPAL (ISSQN)&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Tipo de Tributação do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Tipo de Tributação do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Tipo de Tributação do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;Operação Tributável&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Município / Sigla UF / País de Incidência do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Município / Sigla UF / País de Incidência do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Município / Sigla UF / País de Incidência do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;São Paulo / SP / BR&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Regime Especial de Tributação do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Regime Especial de Tributação do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Regime Especial de Tributação do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;Nenhum&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Tipo de Imunidade do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Tipo de Imunidade do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Tipo de Imunidade do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Suspensão da Exigibilidade do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Suspensão da Exigibilidade do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Suspensão da Exigibilidade do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Número Processo Suspensão&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Número Processo Suspensão&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Número Processo Suspensão&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Benefício Municipal&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Benefício Municipal&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Benefício Municipal&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Cálculo do BM&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Cálculo do BM&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Cálculo do BM&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Total Deduções/Reduções&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Total Deduções/Reduções&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Total Deduções/Reduções&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 100,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;BC ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;BC ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;BC ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 8.000,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Alíquota Aplicada&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Alíquota Aplicada&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Alíquota Aplicada&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;2,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Retenção do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Retenção do ISSQN&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Retenção do ISSQN&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;Não Retido&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;ISSQN Apurado&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;ISSQN Apurado&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;ISSQN Apurado&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 160,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 150,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 65,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 300,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;PIS/COFINS Não Retidos&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;100301 / 3550308 / São Paulo / SP&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Exclusões e Reduções da Base de Cálculo&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Exclusões e Reduções da Base de Cálculo&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Exclusões e Reduções da Base de Cálculo&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 625,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Base de Cálculo Após Exclusões e Reduções&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Base de Cálculo Após Exclusões e Reduções&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Base de Cálculo Após Exclusões e Reduções&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 8.975,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Alíquota IBS UF / IBS Mun&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Alíquota IBS UF / IBS Mun&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Alíquota IBS UF / IBS Mun&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;0,10% / -&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;0,10%&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 8,98&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 8,98&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;0,90%&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;0,90%&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 80,78&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;VALOR DA OPERAÇÃO / SERVIÇO&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;VALOR DA OPERAÇÃO / SERVIÇO&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;VALOR DA OPERAÇÃO / SERVIÇO&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 10.000,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 100,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;-&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Total das Retenções (ISSQN / Federais)&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Total das Retenções (ISSQN / Federais)&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Total das Retenções (ISSQN / Federais)&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;R$ 150,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 9.750,00&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 89,76&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;R$ 9.839,76&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Totais aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ 1.200,00; Estaduais: R$ 0,00; Municipais: R$ 160,00;&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Totais aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ 1.200,00; Estaduais: R$ 0,00; Municipais: R$ 160,00;&#34; com 6.50 pt, esperado 7 pt; conteúdo &#34;IDENTIFICAÇÃO E ASSINATURA&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;IDENTIFICAÇÃO E ASSINATURA&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;IDENTIFICAÇÃO E ASSINATURA&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;Nº NFS-e / CHAVE NFS-e&#34; com fonte &#34;Helvetica-Bold&#34;, esperado Microsoft Sans Serif; conteúdo &#34;Nº NFS-e / CHAVE NFS-e&#34; com fonte &#34;Helvetica-Bold&#34; fora do formato normal; conteúdo &#34;Nº NFS-e / CHAVE NFS-e&#34; com 6.00 pt, esperado 7 pt; conteúdo &#34;103 / 35503082262626262000113000000000010326110000001035&#34; com fonte &#34;Helvetica&#34;, esperado Microsoft Sans Serif; conteúdo &#34;103 / 35503082262626262000113000000000010326110000001035&#34; com 6.50 pt, esperado 7 pt</td>
+      </tr>
+      <tr>
+        <td>R-015</td>
+        <td>2.1.x</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)</td>
+        <td class="evidence">campos mínimos ausentes: ISSQN: Valor do ISSQN ausente</td>
+      </tr>
+      <tr>
+        <td>R-016</td>
+        <td>2.3</td>
+        <td>aviso</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)</td>
+        <td class="evidence">dados do bloco Destinatário não conferem com o XML</td>
+      </tr>
+      <tr>
+        <td>R-017</td>
+        <td>2.1</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado</td>
+        <td class="evidence">CNPJ do XML (84848484000113) não encontrado no PDF; CNPJ do XML (12ABC34501DE35) não encontrado no PDF; nDFSe do XML (900103) não encontrado no PDF; vCalcAjusteBCISSQN do XML (1.900,00) não encontrado no PDF; vCalcAjusteBCIBSCBS do XML (400,00) não encontrado no PDF; vTotDoc do XML (2.000,00) não encontrado no PDF; vTotDoc do XML (400,00) não encontrado no PDF; vAjusteAplic do XML (1.500,00) não encontrado no PDF; vAjusteAplic do XML (400,00) não encontrado no PDF; pAliqPis do XML (0,65) não encontrado no PDF; pAliqCofins do XML (3,00) não encontrado no PDF; dtEmiDoc do XML (20/11/2026) não encontrado no PDF; dtEmiDoc do XML (21/11/2026) não encontrado no PDF</td>
+      </tr>
+      <tr>
+        <td>R-018</td>
+        <td>2.4.5</td>
+        <td>erro</td>
+        <td><span class="status status-FAIL">FAIL</span></td>
+        <td>Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)</td>
+        <td class="evidence">Chave de Acesso da NFS-e: caixa do campo não encontrada; Número da NFS-e: caixa do campo não encontrada; Competência da NFS-e: caixa do campo não encontrada; Data e Hora da Emissão da NFS-e: caixa do campo não encontrada; Número da DPS: caixa do campo não encontrada; Série da DPS: caixa do campo não encontrada; Data e Hora da Emissão da DPS: caixa do campo não encontrada; Situação da NFS-e: caixa do campo não encontrada; Finalidade: caixa do campo não encontrada; QR Code com 4.00×0.85 cm, mínimo 1.52×1.52 cm; QR Code em X=0.49 cm / Y=0.44 cm, esperado X=17.48 cm / Y=1.67 cm</td>
+      </tr>
+    </tbody>
+  </table>
+  <footer>
+    <p>Binário: danfse-conformidade 0.1.0</p>
+    <p>SHA-256 do PDF: <code>f30bee2f64426002371795b9927f05bc30db04af561a578d677780fdf752e20d</code></p>
+    <p>SHA-256 do XML: <code>bdc21187d1586736a78eca60a71bf5e06f98c142fe9b1b726b63f245edcd474e</code></p>
+  </footer>
+</main>
+</body>
+</html>
