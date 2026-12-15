@@ -133,3 +133,8 @@ danfse-conformidade rules --json
 
 O suporte dual às versões 1.02 e 1.03 da NT (`--nt 1.02|1.03`, default `1.03`) está previsto
 nos marcos M10–M13 em `NEXT.md`. A v0.1.0 cobre a NT 008 v1.02.
+
+## Referências
+
+- `docs/nt-008-se-cgnfse-danfse-v1-02.pdf` — NT 008 v1.02 (14/07/2026), base da v0.1.0.
+- `docs/nt-008-se-cgnfse-danfse-v1-03.pdf` — NT 008 v1.03 (02/12/2026), alvo dos marcos M10–M13.
