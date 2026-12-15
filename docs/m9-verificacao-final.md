@@ -68,3 +68,27 @@ tag anotada `v0.1.0` presente no repositório.
 A conferência da documentação e da release também passou: os links locais dos
 documentos do M9 resolvem e os critérios de aceite foram reproduzidos a partir da raiz
 do repositório.
+
+### Evidências coletadas
+
+```text
+$ go build ./...
+$ go vet ./...
+$ go test -count=1 ./...
+ok  github.com/leo-gargitter/danfse-conformidade/cmd/danfse-conformidade
+ok  github.com/leo-gargitter/danfse-conformidade/fixtures
+ok  github.com/leo-gargitter/danfse-conformidade/internal/generator
+ok  github.com/leo-gargitter/danfse-conformidade/internal/pdf
+ok  github.com/leo-gargitter/danfse-conformidade/internal/report
+ok  github.com/leo-gargitter/danfse-conformidade/internal/rules
+ok  github.com/leo-gargitter/danfse-conformidade/internal/runner
+
+$ go run ./cmd/danfse-conformidade version
+danfse-conformidade 0.1.0
+
+$ grep -q '^- \[x\] M9' NEXT.md && echo OK
+OK
+```
+
+O relatório `rules --json` lista `R-001` a `R-018` com `schema_version` `1`, e a tag
+anotada `v0.1.0` está presente no repositório local.
