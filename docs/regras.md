@@ -119,6 +119,9 @@ da tabela 2.4.5.
 - `aviso` (`FAIL`) também é contabilizado no relatório e retorna exit code `1`.
 - `PASS` e `SKIP` não alteram o exit code.
 
+Cada resultado do relatório inclui a evidência da checagem (ou da violação), permitindo
+localizar o trecho do PDF ou o valor do XML que motivou o `FAIL`.
+
 A lista vigente também pode ser consultada pela CLI:
 
 ```bash
