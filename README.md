@@ -202,7 +202,8 @@ go test -count=1 ./...
 
 Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`, `task verify`). A task
 `task verify` executa build, vet, testes, lint e confere a marcação dos marcos M9,
-DONE-1.02 e DONE-1.03 em `NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
+DONE-1.02, DONE-1.03 e DONE-1.03-REV em `NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
+A revisão de cobertura das duas versões está em [`docs/done-1.03-rev.md`](docs/done-1.03-rev.md).
 
 ## Release
 
