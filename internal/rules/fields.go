@@ -200,6 +200,7 @@ type fieldRequirement struct {
 type blockRequirement struct {
 	name        string
 	title       string
+	altTitles   []string
 	fields      []fieldRequirement
 	optionalTag string
 }
@@ -285,8 +286,9 @@ var minimumBlockFields = []blockRequirement{
 		},
 	},
 	{
-		name:  "Totais",
-		title: "TOTAIS",
+		name:      "Totais",
+		title:     "TOTAIS",
+		altTitles: []string{"VALOR TOTAL DA NFS-E", "DADOS DO VALOR TOTAL DA NFS-E"},
 		fields: []fieldRequirement{
 			{"Valor do serviço", []string{"VALOR DO SERVICO", "VALOR BRUTO", "VALOR TOTAL"}},
 			{"Valor líquido", []string{"VALOR LIQUIDO"}},
@@ -385,9 +387,21 @@ func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 		if block.optionalTag != "" && !root.hasTag(block.optionalTag) {
 			continue
 		}
-		blockTitle := normalizeText(block.title)
-		if blockTitle != "" && !strings.Contains(text, blockTitle) &&
-			!containsAnyNormalized(text, []string{block.name}) {
+		titles := []string{block.title}
+		if v == Version103 {
+			titles = append(titles, block.altTitles...)
+		}
+		titlePresent := false
+		for _, title := range titles {
+			if norm := normalizeText(title); norm != "" && strings.Contains(text, norm) {
+				titlePresent = true
+				break
+			}
+		}
+		if !titlePresent && containsAnyNormalized(text, []string{block.name}) {
+			titlePresent = true
+		}
+		if !titlePresent {
 			missing = append(missing, fmt.Sprintf("bloco %s ausente", block.name))
 			continue
 		}
@@ -666,6 +680,16 @@ func formatDateBR(iso string) (string, bool) {
 }
 
 func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
+	return checkP17Version(doc, xmlData, DefaultVersion)
+}
+
+func checkP17For(v Version) CheckFunc {
+	return func(doc *pdf.Document, xmlData []byte) Outcome {
+		return checkP17Version(doc, xmlData, v)
+	}
+}
+
+func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
 	}
@@ -700,11 +724,15 @@ func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
 		"vCalcAjusteBCIBSCBS", "vDescIncond", "vTotDoc", "vAjusteAplic",
 		"vBCPisCofins", "vPis", "vCofins", "vRetIRRF", "vTotTribFed",
 		"vTotTribEst", "vTotTribMun", "vTotNF", "vIBSTot", "vIBSUF",
-		"vIBSMun", "vCBS", "vReceitaBrutaSN", "vIBSSN", "vCBSSN",
+		"vIBSMun", "vCBS",
 	}
 	rateTags := []string{
 		"pAliqAplic", "pAliqPis", "pAliqCofins", "pIBSUF", "pAliqEfetUF",
-		"pIBSMun", "pAliqEfetMun", "pCBS", "pAliqEfetCBS", "pIBSSN", "pCBSSN",
+		"pIBSMun", "pAliqEfetMun", "pCBS", "pAliqEfetCBS",
+	}
+	if v == Version103 {
+		moneyTags = append(moneyTags, "vReceitaBrutaSN", "vIBSSN", "vCBSSN")
+		rateTags = append(rateTags, "pIBSSN", "pCBSSN")
 	}
 	seenExpected := map[string]bool{}
 	for _, tags := range [][]string{moneyTags, rateTags} {

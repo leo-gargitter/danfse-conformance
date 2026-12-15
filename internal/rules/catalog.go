@@ -44,7 +44,7 @@ func CatalogFor(v Version) []Rule {
 		{"R-014", "2.4.3/2.4.4", report.SeverityError, "Conteúdo: 7 pt, normal, Microsoft Sans Serif", checkP14},
 		{"R-015", "2.1.x", report.SeverityError, p15Desc, checkP15For(v)},
 		{"R-016", "2.3", report.SeverityWarn, p16Desc, checkP16For(v)},
-		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17},
+		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17For(v)},
 		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", checkP18},
 	}
 }

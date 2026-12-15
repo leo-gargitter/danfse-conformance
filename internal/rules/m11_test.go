@@ -146,3 +146,33 @@ func TestM11CatalogProfiles(t *testing.T) {
 		}
 	}
 }
+
+func TestM11R015AcceptsRenumberedValorTotalTitle(t *testing.T) {
+	r := ruleForNT(t, Version103, "R-015")
+	for _, title := range []string{"VALOR TOTAL DA NFS-E", "DADOS DO VALOR TOTAL DA NFS-E"} {
+		lines := make([]string, 0, len(r015PassLines()))
+		for _, line := range r015PassLines() {
+			if line == "TOTAIS" {
+				line = title
+			}
+			lines = append(lines, line)
+		}
+		doc := buildTestDoc(t, testPage{content: linesContent(lines)})
+		assertStatus(t, r.Evaluate(doc, simplesXML("1")), report.StatusPass)
+	}
+}
+
+func TestM11R017NT102IgnoresSimplesNacionalValues(t *testing.T) {
+	xmlData := []byte(`<NFSe><infNFSe><IBSCBS><valores>` +
+		`<vReceitaBrutaSN>12345.67</vReceitaBrutaSN>` +
+		`<pIBSSN>1.50</pIBSSN><vIBSSN>185.19</vIBSSN>` +
+		`<pCBSSN>0.90</pCBSSN><vCBSSN>111.11</vCBSSN>` +
+		`</valores></IBSCBS></infNFSe></NFSe>`)
+	doc := buildTestDoc(t, testPage{content: linesContent([]string{"SEM VALORES SIMPLES"})})
+	assertStatus(t, ruleForNT(t, Version102, "R-017").Evaluate(doc, xmlData), report.StatusPass)
+	res := ruleForNT(t, Version103, "R-017").Evaluate(doc, xmlData)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "vReceitaBrutaSN") && !strings.Contains(res.Evidence, "pIBSSN") {
+		t.Errorf("evidência sem valor do Simples Nacional: %s", res.Evidence)
+	}
+}
