@@ -602,8 +602,12 @@ func isItalicFont(font string) bool {
 }
 
 func isMicrosoftSansSerifFont(font string) bool {
+	if isMicrosoftSansFont(font) {
+		return true
+	}
 	n := compactFontName(font)
 	return strings.Contains(n, "microsoftsansserif") ||
+		strings.Contains(n, "mssansserif") ||
 		(strings.Contains(n, "microsoft") && strings.Contains(n, "sans") && strings.Contains(n, "serif"))
 }
 
@@ -699,6 +703,36 @@ func checkP13(doc *pdf.Document, _ []byte) Outcome {
 	return pass(fmt.Sprintf("%d label(s) de campo com fonte/tamanho conforme", count))
 }
 
+type textRunKey struct {
+	text, font string
+	size       float64
+	x, y       float64
+	r, g, b    float64
+}
+
+func textRunKeyOf(t pdf.TextRun) textRunKey {
+	return textRunKey{
+		text: t.Text,
+		font: t.Font,
+		size: t.Size,
+		x:    t.X,
+		y:    t.Y,
+		r:    t.Color.R,
+		g:    t.Color.G,
+		b:    t.Color.B,
+	}
+}
+
+func qrComplementRunKeys(p pdf.Page) map[textRunKey]bool {
+	keys := make(map[textRunKey]bool)
+	for _, c := range findComplementClusters(p) {
+		for _, r := range c.runs {
+			keys[textRunKeyOf(r)] = true
+		}
+	}
+	return keys
+}
+
 func checkP14(doc *pdf.Document, _ []byte) Outcome {
 	if doc == nil || len(doc.Pages) == 0 {
 		return fail("PDF sem páginas")
@@ -708,8 +742,9 @@ func checkP14(doc *pdf.Document, _ []byte) Outcome {
 	var problems []string
 	count := 0
 	for _, p := range doc.Pages {
+		qrComplement := qrComplementRunKeys(p)
 		for _, t := range p.TextRuns {
-			if !isContentRun(t) {
+			if !isContentRun(t) || qrComplement[textRunKeyOf(t)] {
 				continue
 			}
 			count++

@@ -334,3 +334,26 @@ func TestR014ContentFonts(t *testing.T) {
 	wrongColor := buildTestDoc(t, testPage{content: "0 0 1 rg\n" + validContent()})
 	assertStatus(t, r.Evaluate(wrongColor, nil), report.StatusFail)
 }
+
+func TestR014IgnoresQRComplementAndAcceptsMSSansSerif(t *testing.T) {
+	r := ruleByID(t, "R-014")
+	complement := strings.Join([]string{
+		"BT /F3 6 Tf 250 760 Td (A autenticidade desta NFS-e pode ser verificada) Tj ET",
+		"BT /F3 6 Tf 250 752 Td (pela leitura deste codigo QR ou pela consulta da) Tj ET",
+		"BT /F3 6 Tf 250 744 Td (chave de acesso no portal nacional da NFS-e) Tj ET",
+	}, "\n")
+	withComplement := buildTestDoc(t, testPage{content: validContent() + "\n" + complement})
+	assertStatus(t, r.Evaluate(withComplement, nil), report.StatusPass)
+
+	msSansRes := strings.Join([]string{
+		"<<",
+		"/Font <<",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>",
+		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MS#20Sans#20Serif >>",
+		">>",
+		">>",
+	}, " ")
+	msSansContent := "BT /F3 7 Tf 20 415 Td (PRESTADORA FICTICIA LTDA) Tj ET"
+	assertStatus(t, r.Evaluate(buildTestDoc(t, testPage{resources: msSansRes, content: msSansContent}), nil), report.StatusPass)
+}
