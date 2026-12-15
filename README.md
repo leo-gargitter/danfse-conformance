@@ -19,9 +19,9 @@ Versão atual: **v0.1.0** (NT 008 v1.02).
 
 ## Instalação
 
-A partir de uma release `v0.1.0`, baixe o arquivo correspondente ao seu sistema e
-arquitetura (`linux`, `darwin` ou `windows`; `amd64` ou `arm64`), confira o SHA-256 em
-`checksums.txt` e extraia o binário `danfse-conformidade` (`.exe` no Windows):
+A partir da release `v0.1.0`, baixe o arquivo correspondente ao seu sistema e arquitetura
+(`linux`, `darwin` ou `windows`; `amd64` ou `arm64`), confira o SHA-256 em `checksums.txt` e
+extraia o binário `danfse-conformidade` (`.exe` no Windows):
 
 ```bash
 sha256sum -c checksums.txt --ignore-missing
@@ -79,7 +79,7 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
   application/xml` e o XML no corpo; parâmetros opcionais `stc` e `canhoto` na
   query string. A resposta deve ser o PDF (`application/pdf`).
 - **Subprocesso**: qualquer alvo que não seja URL é executado como programa
-  local; o XML é enviado pela stdin e o PDF é lido da stdout. As opções são
+  local; o XML é enviado pela entrada padrão e o PDF é lido da saída padrão. As opções são
   expostas nas variáveis de ambiente `DANFSE_STC` e `DANFSE_CANHOTO`.
 
 ### Relatório e exit code
@@ -157,8 +157,8 @@ Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`, `task verif
 
 ## Release
 
-A versão `v0.1.0` corresponde a todos os marcos da NT 1.02 concluídos; o conteúdo e a
-verificação da release estão em [`docs/release-v0.1.0.md`](docs/release-v0.1.0.md). O workflow
+A versão `v0.1.0` corresponde aos marcos da NT 1.02 concluídos; o conteúdo e a verificação
+da release estão em [`docs/release-v0.1.0.md`](docs/release-v0.1.0.md). O workflow
 `.github/workflows/release.yml` usa o GoReleaser com a configuração `.goreleaser.yaml`, que
 injeta a versão da tag em `main.Version` e compila binários estáticos (`CGO_ENABLED=0`) para
 `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64` e
