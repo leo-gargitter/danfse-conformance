@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+  <infNFSe Id="NFS35503082262626262000113000000000010326110000001035">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>São Paulo</xLocPrestacao>
+    <nNFSe>103</nNFSe>
+    <cLocIncid>3550308</cLocIncid>
+    <xLocIncid>São Paulo</xLocIncid>
+    <xTribNac>Assessoria ou consultoria de qualquer natureza, não contida em outros itens desta lista.</xTribNac>
+    <verAplic>SefinNac_Pre_1.5.0</verAplic>
+    <ambGer>2</ambGer>
+    <tpEmis>1</tpEmis>
+    <procEmi>1</procEmi>
+    <cStat>100</cStat>
+    <dhProc>2026-11-25T10:15:00-03:00</dhProc>
+    <nDFSe>900103</nDFSe>
+    <emit>
+      <CNPJ>62626262000113</CNPJ>
+      <IM>12345</IM>
+      <xNome>PRESTADORA FICTICIA LTDA</xNome>
+      <enderNac>
+        <xLgr>RUA DAS FIXTURES</xLgr>
+        <nro>100</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01001000</CEP>
+      </enderNac>
+      <fone>1231230000</fone>
+      <email>fiscal@prestadora.example</email>
+    </emit>
+    <valores>
+      <vCalcAjusteBCISSQN>1900.00</vCalcAjusteBCISSQN>
+      <vBC>8000.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>160.00</vISSQN>
+      <vTotalRet>150.00</vTotalRet>
+      <vLiq>9750.00</vLiq>
+    </valores>
+    <IBSCBS>
+      <cLocalidadeIncid>3550308</cLocalidadeIncid>
+      <xLocalidadeIncid>São Paulo</xLocalidadeIncid>
+      <valores>
+        <vBC>8975.00</vBC>
+        <vCalcAjusteBCIBSCBS>400.00</vCalcAjusteBCIBSCBS>
+        <vReceitaBrutaSN>120000.00</vReceitaBrutaSN>
+        <pIBSSN>1.50</pIBSSN>
+        <vIBSSN>1800.00</vIBSSN>
+        <pCBSSN>0.90</pCBSSN>
+        <vCBSSN>1080.00</vCBSSN>
+        <uf>
+          <pIBSUF>0.10</pIBSUF>
+          <pAliqEfetUF>0.10</pAliqEfetUF>
+        </uf>
+        <mun>
+          <pIBSMun>0.00</pIBSMun>
+          <pAliqEfetMun>0.00</pAliqEfetMun>
+        </mun>
+        <fed>
+          <pCBS>0.90</pCBS>
+          <pAliqEfetCBS>0.90</pAliqEfetCBS>
+        </fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>9839.76</vTotNF>
+        <gIBS>
+          <vIBSTot>8.98</vIBSTot>
+          <gIBSUFTot>
+            <vIBSUF>8.98</vIBSUF>
+          </gIBSUFTot>
+          <gIBSMunTot>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMunTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>80.78</vCBS>
+        </gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.01">
+      <infDPS Id="DPS355030826262626200011300001000000000000103">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-11-25T09:30:00-03:00</dhEmi>
+        <verAplic>EmissorWeb_1.5.0</verAplic>
+        <serie>00001</serie>
+        <nDPS>103</nDPS>
+        <dCompet>2026-11-25</dCompet>
+        <tpEmit>1</tpEmit>
+        <finNFSe>0</finNFSe>
+        <cLocEmi>3550308</cLocEmi>
+        <prest>
+          <CNPJ>62626262000113</CNPJ>
+          <regTrib>
+            <opSimpNac>2</opSimpNac>
+            <regEspTrib>0</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CNPJ>51515151000113</CNPJ>
+          <xNome>TOMADORA FICTICIA LTDA</xNome>
+          <end>
+            <endNac>
+              <cMun>3550308</cMun>
+              <CEP>01001000</CEP>
+            </endNac>
+            <xLgr>AVENIDA DO TOMADOR</xLgr>
+            <nro>200</nro>
+            <xBairro>SE</xBairro>
+          </end>
+          <email>compras@tomadora.example</email>
+        </toma>
+        <indDest>1</indDest>
+        <dest>
+          <CNPJ>84848484000113</CNPJ>
+          <xNome>DESTINATARIA FICTICIA LTDA</xNome>
+          <end>
+            <endNac>
+              <cMun>3550308</cMun>
+              <CEP>04010000</CEP>
+            </endNac>
+            <xLgr>RUA DA DESTINATARIA</xLgr>
+            <nro>400</nro>
+            <xBairro>VILA MARIANA</xBairro>
+          </end>
+          <email>recepcao@destinataria.example</email>
+        </dest>
+        <interm>
+          <CNPJ>73737373000113</CNPJ>
+          <xNome>INTERMEDIARIA FICTICIA LTDA</xNome>
+          <end>
+            <endNac>
+              <cMun>3550308</cMun>
+              <CEP>01310200</CEP>
+            </endNac>
+            <xLgr>RUA DO INTERMEDIARIO</xLgr>
+            <nro>300</nro>
+            <xBairro>BELA VISTA</xBairro>
+          </end>
+          <email>financeiro@intermediaria.example</email>
+        </interm>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>3550308</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>170101</cTribNac>
+            <cNBS>118062000</cNBS>
+            <xDescServ>Consultoria tributaria sobre a Reforma Tributaria</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>10000.00</vServ>
+          </vServPrest>
+          <vDescCondIncond>
+            <vDescIncond>100.00</vDescIncond>
+          </vDescCondIncond>
+          <vAjusteBC>
+            <documentos>
+              <docAjusteBC>
+                <tpAjusteBC>2</tpAjusteBC>
+                <vTotDoc>2000.00</vTotDoc>
+                <vAjusteAplic>1500.00</vAjusteAplic>
+                <dtEmiDoc>2026-11-20</dtEmiDoc>
+                <docOutro>
+                  <nDoc>NF 1234</nDoc>
+                  <xDoc>Materiais aplicados</xDoc>
+                </docOutro>
+                <fornec>
+                  <CNPJ>12ABC34501DE35</CNPJ>
+                  <xNome>FORNECEDORA SINTETICA</xNome>
+                </fornec>
+              </docAjusteBC>
+              <docAjusteBC>
+                <tpAjusteBC>101</tpAjusteBC>
+                <vTotDoc>400.00</vTotDoc>
+                <vAjusteAplic>400.00</vAjusteAplic>
+                <dtEmiDoc>2026-11-21</dtEmiDoc>
+                <docOutro>
+                  <nDoc>Recibo 77</nDoc>
+                  <xDoc>Repasse a terceiro</xDoc>
+                </docOutro>
+              </docAjusteBC>
+            </documentos>
+          </vAjusteBC>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>1</tpRetISSQN>
+            </tribMun>
+            <tribFed>
+              <piscofins>
+                <CST>01</CST>
+                <vBCPisCofins>10000.00</vBCPisCofins>
+                <pAliqPis>0.65</pAliqPis>
+                <pAliqCofins>3.00</pAliqCofins>
+                <vPis>65.00</vPis>
+                <vCofins>300.00</vCofins>
+                <tpRetPisCofins>2</tpRetPisCofins>
+              </piscofins>
+              <vRetIRRF>150.00</vRetIRRF>
+            </tribFed>
+            <totTrib>
+              <vTotTrib>
+                <vTotTribFed>1200.00</vTotTribFed>
+                <vTotTribEst>0.00</vTotTribEst>
+                <vTotTribMun>160.00</vTotTribMun>
+              </vTotTrib>
+            </totTrib>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <indFinal>0</indFinal>
+          <cIndOp>100301</cIndOp>
+          <valores>
+            <trib>
+              <CST>000</CST>
+              <cClassTrib>000001</cClassTrib>
+            </trib>
+          </valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>
