@@ -45,6 +45,7 @@ type Report struct {
 	GeneratedAt   time.Time    `json:"generated_at"`
 	XML           string       `json:"xml,omitempty"`
 	Generator     string       `json:"generator,omitempty"`
+	NT            string       `json:"nt,omitempty"`
 	Summary       Summary      `json:"summary"`
 	Results       []RuleResult `json:"results"`
 }
@@ -94,6 +95,11 @@ func (r *Report) WriteJSON(w io.Writer) error {
 
 func (r *Report) WriteText(w io.Writer) error {
 	r.Finalize()
+	if r.NT != "" {
+		if _, err := fmt.Fprintf(w, "NT aplicada: %s\n", r.NT); err != nil {
+			return err
+		}
+	}
 	for _, res := range r.Results {
 		if _, err := fmt.Fprintf(w, "%s %s [%s] (%s) %s\n", res.Status, res.ID, res.Section, res.Severity, res.Description); err != nil {
 			return err

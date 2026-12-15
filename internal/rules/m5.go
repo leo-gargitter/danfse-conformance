@@ -225,22 +225,29 @@ func checkPhraseStyle(p pdf.Page, phrase string, want textStyle) (bool, string) 
 	return false, fmt.Sprintf("texto %q não encontrado", phrase)
 }
 
-func checkP06(doc *pdf.Document, _ []byte) Outcome {
-	if doc == nil || len(doc.Pages) == 0 {
-		return fail("PDF sem páginas")
-	}
-	p := doc.Pages[0]
-	want := textStyle{size: 9, bold: true, font: "arial"}
-	var problems []string
-	for _, phrase := range []string{"DANFSe v2.0", "Documento Auxiliar da NFS-e"} {
-		if ok, why := checkPhraseStyle(p, phrase, want); !ok {
-			problems = append(problems, why)
+func checkP06For(v Version) CheckFunc {
+	header := headerLabelFor(v)
+	return func(doc *pdf.Document, _ []byte) Outcome {
+		if doc == nil || len(doc.Pages) == 0 {
+			return fail("PDF sem páginas")
 		}
+		p := doc.Pages[0]
+		want := textStyle{size: 9, bold: true, font: "arial"}
+		var problems []string
+		for _, phrase := range []string{header, "Documento Auxiliar da NFS-e"} {
+			if ok, why := checkPhraseStyle(p, phrase, want); !ok {
+				problems = append(problems, why)
+			}
+		}
+		if len(problems) > 0 {
+			return fail(strings.Join(problems, "; "))
+		}
+		return pass(fmt.Sprintf("cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em Arial negrito 9 pt", header))
 	}
-	if len(problems) > 0 {
-		return fail(strings.Join(problems, "; "))
-	}
-	return pass("cabeçalho contém \"DANFSe v2.0\" e \"Documento Auxiliar da NFS-e\" em Arial negrito 9 pt")
+}
+
+func checkP06(doc *pdf.Document, xmlData []byte) Outcome {
+	return checkP06For(DefaultVersion)(doc, xmlData)
 }
 
 func qrExpectedOrigin(p pdf.Page) (x, yTop float64) {

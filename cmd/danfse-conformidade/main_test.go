@@ -263,3 +263,62 @@ func TestCheckGeneratorFailure(t *testing.T) {
 		t.Fatalf("código = %d, esperado 2 (stderr: %s)", code, errBuf.String())
 	}
 }
+
+func TestCheckNTProfileDefaultAnd102(t *testing.T) {
+	pdfData, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/pdf")
+		_, _ = w.Write(pdfData)
+	}))
+	defer srv.Close()
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"default", []string{"check", "--xml", xmlPath, "--generator", srv.URL, "--json"}, "1.03"},
+		{"102", []string{"check", "--xml", xmlPath, "--generator", srv.URL, "--json", "--nt", "1.02"}, "1.02"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var out, errBuf bytes.Buffer
+			_ = run(tc.args, &out, &errBuf)
+			var rep report.Report
+			if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
+				t.Fatalf("JSON inválido: %v\n%s", err, out.String())
+			}
+			if rep.NT != tc.want {
+				t.Errorf("nt = %q, esperado %q", rep.NT, tc.want)
+			}
+		})
+	}
+}
+
+func TestCheckRejectsInvalidNT(t *testing.T) {
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--nt", "2.0",
+	}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2", code)
+	}
+	if !strings.Contains(errBuf.String(), "--nt") && !strings.Contains(errBuf.String(), "1.02") {
+		t.Errorf("stderr sem orientação de versão: %s", errBuf.String())
+	}
+}
+
+func TestRulesNTProfile(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"rules", "--nt", "1.02"}, &out, &errBuf); code != 0 {
+		t.Fatalf("código = %d, stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "DANFSe v2.0") {
+		t.Errorf("catálogo 1.02 sem DANFSe v2.0:\n%s", out.String())
+	}
+}

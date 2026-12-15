@@ -25,7 +25,7 @@ func TestM5AllHeaderQRRulesWithHomologacaoFixture(t *testing.T) {
 	arialBold := "ABCDEF+Arial-BoldMT"
 	msSans := "MicrosoftSansSerif"
 	page.TextRuns = append(page.TextRuns,
-		pdf.TextRun{Text: "DANFSe v2.0", Font: arialBold, Size: 9, Color: black, X: 20, Y: 810},
+		pdf.TextRun{Text: "DANFSe v2.1", Font: arialBold, Size: 9, Color: black, X: 20, Y: 810},
 		pdf.TextRun{Text: "Documento Auxiliar da NFS-e", Font: arialBold, Size: 9, Color: black, X: 20, Y: 798},
 		pdf.TextRun{Text: "NFS-e SEM VALIDADE JURÍDICA", Font: arialBold, Size: 9, Color: red, X: 20, Y: 780},
 		pdf.TextRun{Text: "A autenticidade desta NFS-e pode ser verificada", Font: msSans, Size: 6, Color: black, X: 250, Y: 760},

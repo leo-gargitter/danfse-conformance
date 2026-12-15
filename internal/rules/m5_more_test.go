@@ -34,7 +34,7 @@ func TestR010WithoutTpAmbSkips(t *testing.T) {
 func TestR006HeaderCaseAndSpacingInsensitive(t *testing.T) {
 	r := ruleByID(t, "R-006")
 	res := fontResource("ABCDEF+Arial-BoldMT")
-	content := "BT /F1 9 Tf 20 810 Td (danfse   v2.0) Tj ET\n" +
+	content := "BT /F1 9 Tf 20 810 Td (danfse   v2.1) Tj ET\n" +
 		"BT /F1 9 Tf 20 798 Td (documento auxiliar da nfs-e) Tj ET"
 	doc := buildTestDoc(t, testPage{resources: res, content: content})
 	assertStatus(t, r.Evaluate(doc, nil), report.StatusPass)

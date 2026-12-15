@@ -95,7 +95,7 @@ func validContent() string {
 		"5 5 585 832 re S",
 		"0.5 w",
 		"5 400 m 590 400 l S",
-		"BT /F1 9 Tf 20 810 Td (DANFSe v2.0) Tj ET",
+		"BT /F1 9 Tf 20 810 Td (DANFSe v2.1) Tj ET",
 		"BT /F1 9 Tf 20 798 Td (Documento Auxiliar da NFS-e) Tj ET",
 		"BT /F1 7 Tf 20 505 Td (IDENTIFICACAO) Tj ET",
 		"BT /F1 7 Tf 20 485 Td (EMITENTE DA NFS-E) Tj ET",

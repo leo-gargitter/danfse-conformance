@@ -10,7 +10,7 @@ indica o item da Nota Técnica Nº 008 – v1.02 (14/07/2026) que fundamenta a r
 | R-003 | 2.2.2 | erro | Margens entre o corpo impresso e a borda: 0,15–0,20 cm |
 | R-004 | 2.2.3 | erro | Borda da página 1 pt; linhas divisórias 0,5 pt |
 | R-005 | 2.2.3 | erro | Cabeçalho, títulos de bloco, "Emitente da NFS-e" e "Valor Líquido da NFS-e + IBS/CBS" com fundo cinza 5% |
-| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.0" e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
+| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.1" (1.03) ou "DANFSe v2.0" (1.02) e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
 | R-007 | 2.4.3 | erro | QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm |
 | R-008 | 2.4.3 | erro | Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif |
 | R-009 | 2.4.3 | erro | Texto do QR aponta para `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=` + chave |
@@ -51,8 +51,9 @@ IBS/CBS" devem ser impressos sobre fundo cinza 5%.
 
 ### R-006 — Texto do cabeçalho (NT 2.4.3)
 
-O cabeçalho deve conter "DANFSe v2.0" e "Documento Auxiliar da NFS-e" em
-negrito, 9 pt, fonte Arial.
+O cabeçalho deve conter "DANFSe v2.1" (perfil NT 1.03, default) ou
+"DANFSe v2.0" (perfil NT 1.02, `--nt 1.02`) e "Documento Auxiliar da NFS-e"
+em negrito, 9 pt, fonte Arial.
 
 ### R-007 — Dimensão e posição do QR Code (NT 2.4.3)
 

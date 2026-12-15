@@ -66,7 +66,7 @@ func TestR013Block212LabelsAreSevenPtUpperCase(t *testing.T) {
 func TestR014IgnoresNonContentRuns(t *testing.T) {
 	r := ruleByID(t, "R-014")
 	content := strings.Join([]string{
-		"BT /F2 9 Tf 20 810 Td (DANFSe v2.0) Tj ET",
+		"BT /F2 9 Tf 20 810 Td (DANFSe v2.1) Tj ET",
 		"BT /F2 7 Tf 20 505 Td (IDENTIFICACAO) Tj ET",
 		"BT /F2 6 Tf 20 465 Td (CNPJ/CPF:) Tj ET",
 		"BT /F2 6 Tf 20 445 Td (https://www.nfse.gov.br/ConsultaPublica/?tpc=1) Tj ET",
