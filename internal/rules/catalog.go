@@ -27,9 +27,9 @@ func Catalog() []Rule {
 		{"R-012", "2.4", report.SeverityError, "Títulos de bloco: 7 pt, negrito, Arial, caixa alta", checkP12},
 		{"R-013", "2.4.2", report.SeverityError, "Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2)", checkP13},
 		{"R-014", "2.4.3/2.4.4", report.SeverityError, "Conteúdo: 7 pt, normal, Microsoft Sans Serif", checkP14},
-		{"R-015", "2.1.x", report.SeverityError, "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)", nil},
-		{"R-016", "2.3", report.SeverityWarn, "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)", nil},
-		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", nil},
+		{"R-015", "2.1.x", report.SeverityError, "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)", checkP15},
+		{"R-016", "2.3", report.SeverityWarn, "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)", checkP16},
+		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17},
 		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", nil},
 	}
 }
