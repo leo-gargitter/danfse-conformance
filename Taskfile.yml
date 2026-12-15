@@ -14,3 +14,14 @@ tasks:
     cmds:
       - test -z "$(gofmt -l .)"
       - go vet ./...
+  release:
+    desc: Valida o projeto e cria a tag anotada da release v0.1.0
+    vars:
+      VERSION: '{{default "0.1.0" .VERSION}}'
+    cmds:
+      - task: build
+      - task: vet
+      - task: test
+      - task: lint
+      - test -z "$(git tag -l v{{.VERSION}})"
+      - git tag -a "v{{.VERSION}}" -m "release v{{.VERSION}}"
