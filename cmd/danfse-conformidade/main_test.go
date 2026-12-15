@@ -2,12 +2,15 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
 func TestRulesCommand(t *testing.T) {
@@ -158,5 +161,52 @@ func TestCheckRejectsMissingXML(t *testing.T) {
 	}
 	if !strings.Contains(errBuf.String(), "XML") {
 		t.Errorf("stderr deveria indicar falha de leitura do XML: %s", errBuf.String())
+	}
+}
+
+func TestCheckInvalidPDF(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("não é um pdf"))
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	xmlPath := filepath.Join(dir, "nota.xml")
+	if err := os.WriteFile(xmlPath, []byte("<NFSe/>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--xml", xmlPath, "--generator", srv.URL, "--json"}, &out, &errBuf)
+	if code != 1 {
+		t.Fatalf("código = %d, esperado 1 (stderr: %s)", code, errBuf.String())
+	}
+	var rep report.Report
+	if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
+		t.Fatalf("JSON inválido: %v\n%s", err, out.String())
+	}
+	if rep.Summary.Fail != 18 || rep.Summary.Pass != 0 {
+		t.Errorf("resumo inesperado: %+v", rep.Summary)
+	}
+	for _, res := range rep.Results {
+		if !strings.Contains(res.Evidence, "interpretar o PDF") {
+			t.Errorf("evidência inesperada para %s: %s", res.ID, res.Evidence)
+		}
+	}
+}
+
+func TestCheckGeneratorFailure(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "falhou", http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	xmlPath := filepath.Join(dir, "nota.xml")
+	if err := os.WriteFile(xmlPath, []byte("<NFSe/>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"check", "--xml", xmlPath, "--generator", srv.URL}, &out, &errBuf); code != 2 {
+		t.Fatalf("código = %d, esperado 2 (stderr: %s)", code, errBuf.String())
 	}
 }
