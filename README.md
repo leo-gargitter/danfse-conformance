@@ -182,3 +182,4 @@ sha256sum -c checksums.txt --ignore-missing
 
 Histórico de versões em [`CHANGELOG.md`](CHANGELOG.md).
 Status dos marcos em `NEXT.md`; arquitetura e especificação em `SPEC.md`.
+Roteiro de verificação da release em [`docs/verificacao.md`](docs/verificacao.md).
