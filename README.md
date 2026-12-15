@@ -150,7 +150,7 @@ go vet ./...
 go test -count=1 ./...
 ```
 
-Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`). O CI em
+Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`, `task verify`). O CI em
 `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
 
 ## Release
