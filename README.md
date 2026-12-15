@@ -9,11 +9,27 @@ gerado — layout, campos, fontes, cores, QR Code e valores — sem reutilizar c
 O PDF final é interpretado de forma independente (`internal/pdf`) e comparado com o XML de
 entrada e com as regras extraídas da NT (`internal/rules`).
 
-## Uso
+## Instalação
+
+A partir de uma release `v0.1.0`, baixe o arquivo correspondente ao seu sistema e
+arquitetura (`linux`, `darwin` ou `windows`; `amd64` ou `arm64`), confira o SHA-256 em
+`checksums.txt` e extraia o binário `danfse-conformidade` (`.exe` no Windows):
+
+```bash
+sha256sum -c checksums.txt --ignore-missing
+tar -xzf danfse-conformidade_0.1.0_linux_amd64.tar.gz
+./danfse-conformidade version
+```
+
+Também é possível compilar localmente com Go 1.26:
 
 ```bash
 go build -o danfse-conformidade ./cmd/danfse-conformidade
+```
 
+## Uso
+
+```bash
 # valida um XML contra o gerador oficial
 ./danfse-conformidade check \
   --xml fixtures/homologacao.xml \
