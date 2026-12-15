@@ -81,5 +81,8 @@ Verificado em 15/12/2026: os quatro critérios de aceite (`go build ./...`,
 conferência adicional (`gofmt -l .`, `version` e `rules --json`) passaram com código de
 saída `0`, com o marco M9 marcado como concluído em `NEXT.md`.
 
+A revalidação em worktree isolado (15/12/2026) repetiu os quatro critérios de aceite e a
+conferência adicional, novamente com todos os resultados verdes e o marco M9 concluído.
+
 A task `release` cria apenas a tag anotada localmente; o envio para o remoto é manual
 (`git push origin v0.1.0`).
