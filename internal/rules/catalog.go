@@ -30,6 +30,6 @@ func Catalog() []Rule {
 		{"R-015", "2.1.x", report.SeverityError, "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)", checkP15},
 		{"R-016", "2.3", report.SeverityWarn, "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)", checkP16},
 		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17},
-		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", nil},
+		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", checkP18},
 	}
 }

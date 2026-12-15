@@ -7,6 +7,6 @@
 - [x] M5 — regras de cabeçalho/QR R-006..R-011
 - [x] M6 — regras de fonte/cor R-012..R-014
 - [x] M7 — regras de campos e valores R-015..R-017
-- [ ] M8 — regra de posição/tamanho R-018 (tabela 2.4.5) e fixture mutado provando detecção
+- [x] M8 — regra de posição/tamanho R-018 (tabela 2.4.5) e fixture mutado provando detecção
 - [ ] M9 — README/docs finais e release v0.1.0
 - [ ] DONE — todos os anteriores marcados e `go test ./...` verde
