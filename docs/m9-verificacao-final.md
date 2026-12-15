@@ -91,3 +91,7 @@ saída `0` em todos os comandos:
 | `test -z "$(gofmt -l .)"` | passou |
 | `go run ./cmd/danfse-conformidade version` | `danfse-conformidade 0.1.0` |
 | `go run ./cmd/danfse-conformidade rules --json` | 18 regras (`R-001` a `R-018`) |
+
+Revalidação no worktree `devloop/t20261215T091306-4db27a89` em 15/12/2026: os quatro
+critérios de aceite e as conferências adicionais passaram novamente, e a tag anotada
+`v0.1.0` está presente localmente.
