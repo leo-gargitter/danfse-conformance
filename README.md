@@ -1,4 +1,4 @@
-# danfse-conformance
+# danfse-conformidade
 
 Validação **independente** do DANFSe gerado pelo serviço oficial
 ([calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse))
@@ -8,7 +8,7 @@ Recebe o XML de uma NFS-e, gera o PDF com o serviço oficial da Receita e julga 
 gerado — layout, campos, fontes, cores, QR Code e valores — sem reutilizar código do gerador.
 
 ```bash
-danfse-conformance check --xml nota.xml --generator http://127.0.0.1:8080 --report report.json
+danfse-conformidade check --xml nota.xml --generator http://127.0.0.1:8080 --report report.json
 ```
 
 Saída: relatório por regra (`PASS` / `FAIL` / `SKIP`) com a seção da NT, evidência e exit code 1

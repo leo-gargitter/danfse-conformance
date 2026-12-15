@@ -10,7 +10,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/generator"
+	"github.com/leo-gargitter/danfse-conformidade/internal/generator"
 )
 
 type Config struct {

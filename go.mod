@@ -1,4 +1,4 @@
-module github.com/leo-gargitter/danfse-conformance
+module github.com/leo-gargitter/danfse-conformidade
 
 go 1.26
 

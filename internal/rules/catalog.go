@@ -1,7 +1,7 @@
 // Package rules mantém o catálogo de regras extraído da NT 008 v1.02.
 package rules
 
-import "github.com/leo-gargitter/danfse-conformance/internal/report"
+import "github.com/leo-gargitter/danfse-conformidade/internal/report"
 
 type Rule struct {
 	ID          string

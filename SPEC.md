@@ -1,4 +1,4 @@
-# danfse-conformance — especificação
+# danfse-conformidade — especificação
 
 ## Objetivo
 
@@ -8,7 +8,7 @@ de entrada e compara com as regras da nota técnica.
 
 ## Arquitetura (Go, CGO_ENABLED=0)
 
-- `cmd/danfse-conformance` — CLI: `check --xml F --generator URL [--report F] [--json]`, `rules` (lista o catálogo).
+- `cmd/danfse-conformidade` — CLI: `check --xml F --generator URL [--report F] [--json]`, `rules` (lista o catálogo).
 - `internal/generator` — cliente HTTP `POST /api/danfse` (content-type application/xml; query `stc`, `canhoto`) + modo subprocesso.
 - `internal/pdf` — leitura do PDF: páginas, MediaBox, runs de texto (texto, fonte, tamanho, cor, x/y), operadores de linha (largura), retângulos preenchidos (cor), imagens (QR).
 - `internal/rules` — catálogo `R-*` com: id, seção da NT, severidade (erro/aviso), descrição, função de checagem recebendo (pdfDoc, xmlNfse).
@@ -39,9 +39,20 @@ de entrada e compara com as regras da nota técnica.
 
 Cada regra tem teste próprio com PDF sintético (fixture) — caso conforme e caso violando.
 
+## NT 1.03 (02/12/2026) — suporte dual 1.02 + 1.03
+
+Fontes em `docs/nt-008-se-cgnfse-danfse-v1-03.pdf` (e a 1.02 em `docs/…-v1-02.pdf`). Mudanças em relação à 1.02:
+
+- **Cabeçalho**: "DANFSe v2.1" (era "DANFSe v2.0") — NT 2.4.3.
+- **Novo bloco 2.1.11 — Dados do Simples Nacional**; renumeração: Valor Total 2.1.12, Informações Complementares 2.1.13, Canhoto 2.1.14.
+- **Nova supressão 2.3.3** — bloco "Simples Nacional" pode ser suprimido quando `opSimpNac = 1` (Não Optante).
+- **2.3.2** passa a citar explicitamente `<indDest> = 0`.
+- **Nova Seção 3 — DANFSe Especial** (novos fatos geradores): 3.1 campos (3.1.1 operação/fornecimento, 3.1.2 imóveis, 3.1.3 bens móveis, 3.1.4 condomínios, 3.1.5 valor total, 3.1.6 infos complementares), 3.2 formulário, 3.3 supressões, 3.4 fontes; **Anexo II** é o modelo.
+- O validador atende **as duas**: `--nt 1.02|1.03` (default 1.03), regras parametrizadas por versão, e o relatório declara qual NT aplicou. Primeiro fecha o DONE-1.02; depois M10–M13.
+
 ## Critérios de aceite do projeto
 
-- `danfse-conformance check --xml fixtures/homologacao.xml --generator URL` gera relatório com todas as regras `PASS`.
+- `danfse-conformidade check --xml fixtures/homologacao.xml --generator URL` gera relatório com todas as regras `PASS`.
 - Um relatório onde ao menos uma regra falha para um PDF mutado (fixture inválido) → exit code 1, e a regra violada é apontada com evidência.
 - `go test ./...` verde; CI (build, vet, test); release tag v0.1.0 com binários.
 - Documentação: README com uso e `docs/regras.md` listando cada regra com a seção da NT.

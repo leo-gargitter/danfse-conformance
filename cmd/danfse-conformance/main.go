@@ -8,8 +8,8 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/leo-gargitter/danfse-conformance/internal/report"
-	"github.com/leo-gargitter/danfse-conformance/internal/rules"
+	"github.com/leo-gargitter/danfse-conformidade/internal/report"
+	"github.com/leo-gargitter/danfse-conformidade/internal/rules"
 )
 
 func main() {
@@ -18,7 +18,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "uso: danfse-conformance <check|rules> [flags]")
+		fmt.Fprintln(stderr, "uso: danfse-conformidade <check|rules> [flags]")
 		return 2
 	}
 	switch args[0] {
