@@ -52,7 +52,6 @@ func isEspecialPDF(doc *pdf.Document) bool {
 		"IMOVEIS OBJETO DA OPERACAO",
 		"BENS MOVEIS OBJETO DA OPERACAO",
 		"OPERACOES DE CONDOMINIOS",
-		"TRIBUTACAO FEDERAL (EXCETO CBS)",
 	} {
 		if strings.Contains(text, marker) {
 			return true
