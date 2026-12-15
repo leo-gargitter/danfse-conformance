@@ -174,6 +174,26 @@ func TestM12TypographyEspecial(t *testing.T) {
 	assertStatus(t, r14.Evaluate(badContent, m12SpecialXML()), report.StatusFail)
 }
 
+func TestM12LabelsComBarraEJuntocaoSaoReconhecidos(t *testing.T) {
+	r13 := ruleForNT(t, Version103, "R-013")
+	r14 := ruleForNT(t, Version103, "R-014")
+	content := strings.Join([]string{
+		"BT /F1 6 Tf 20 600 Td (NOME / NOME EMPRESARIAL) Tj ET",
+		"BT /F1 6 Tf 20 580 Td (TOTAL DO IBS/CBS) Tj ET",
+		"BT /F1 6 Tf 20 560 Td (VALOR LIQUIDO DA NFS-E + IBS/CBS) Tj ET",
+		"BT /F3 7 Tf 200 600 Td (FORNECEDORA LTDA) Tj ET",
+	}, "\n")
+	doc := buildTestDoc(t, testPage{content: content})
+	assertStatus(t, r13.Evaluate(doc, m12SpecialXML()), report.StatusPass)
+	res := r14.Evaluate(doc, m12SpecialXML())
+	assertStatus(t, res, report.StatusPass)
+	if strings.Contains(res.Evidence, "NOME / NOME EMPRESARIAL") {
+		t.Errorf("label tratado como conteúdo: %s", res.Evidence)
+	}
+	badLabel := buildTestDoc(t, testPage{content: strings.Replace(content, "BT /F1 6 Tf 20 580", "BT /F2 6 Tf 20 580", 1)})
+	assertStatus(t, r13.Evaluate(badLabel, m12SpecialXML()), report.StatusFail)
+}
+
 func TestM12CamposDaOperacaoFornecimento(t *testing.T) {
 	r := ruleForNT(t, Version103, "R-015")
 	xmlData := m12SpecialXML()
