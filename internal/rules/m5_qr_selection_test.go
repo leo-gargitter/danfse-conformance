@@ -9,7 +9,7 @@ import (
 
 func TestM5RulesIgnoreDecoyLogoWhenQRCodePresent(t *testing.T) {
 	doc := buildRasterQRDoc(t, qrURLPrefix+testChave)
-	page := doc.Pages[0]
+	page := &doc.Pages[0]
 	size := qrMinSizeCm * ptPerCm
 	page.Images = append([]pdf.Image{{
 		Name:   "Logo",
