@@ -25,7 +25,9 @@ Saídas esperadas:
   com `schema_version` `1`.
 
 O catálogo completo de regras está em [`regras.md`](regras.md) e as notas da
-publicação em [`release-v0.1.0.md`](release-v0.1.0.md).
+publicação em [`release-v0.1.0.md`](release-v0.1.0.md). A entrega e a verificação
+final do marco M9 estão em [`m9-entrega.md`](m9-entrega.md) e
+[`m9-verificacao-final.md`](m9-verificacao-final.md).
 
 ## Publicação da tag
 
