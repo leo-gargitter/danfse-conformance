@@ -53,3 +53,7 @@ Os quatro critérios de aceite foram executados e passaram com código de saída
 `grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `version` imprimindo
 `danfse-conformidade 0.1.0`, `rules --json` listando as 18 regras (`R-001` a `R-018`) e a
 tag anotada `v0.1.0` presente no repositório.
+
+A conferência da documentação e da release também passou: os links locais dos
+documentos do M9 resolvem e os critérios de aceite foram reproduzidos a partir da raiz
+do repositório.
