@@ -1,0 +1,27 @@
+package rules
+
+import (
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestM9NextMarker(t *testing.T) {
+	data, err := os.ReadFile("../../NEXT.md")
+	if err != nil {
+		t.Fatalf("lendo NEXT.md: %v", err)
+	}
+	content := string(data)
+
+	if !strings.Contains(content, "- [x] M9 — README/docs finais e release v0.1.0") {
+		t.Error("NEXT.md não marca M9 como concluído")
+	}
+	if strings.Contains(content, "- [ ] M9 ") {
+		t.Error("NEXT.md ainda tem M9 pendente")
+	}
+	for _, m := range []string{"M10", "M11", "M12", "M13"} {
+		if !strings.Contains(content, "- [ ] "+m+" ") {
+			t.Errorf("NEXT.md não mantém %s pendente", m)
+		}
+	}
+}
