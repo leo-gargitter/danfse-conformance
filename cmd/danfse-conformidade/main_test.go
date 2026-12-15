@@ -217,6 +217,84 @@ func TestCheckRejectsMissingXML(t *testing.T) {
 	}
 }
 
+func TestCheckFromPDF(t *testing.T) {
+	pdfPath, err := filepath.Abs(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	dir := t.TempDir()
+	reportPath := filepath.Join(dir, "report.json")
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--xml", xmlPath, "--pdf", pdfPath, "--report", reportPath}, &out, &errBuf)
+	if code != 1 {
+		t.Fatalf("código = %d, esperado 1; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "FAIL R-018") {
+		t.Errorf("saída deveria apontar R-018 FAIL:\n%s", out.String())
+	}
+	data, err := os.ReadFile(reportPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rep report.Report
+	if err := json.Unmarshal(data, &rep); err != nil {
+		t.Fatalf("JSON inválido: %v\n%s", err, data)
+	}
+	if rep.SchemaVersion != report.SchemaVersion {
+		t.Errorf("schema_version = %q, esperado %q", rep.SchemaVersion, report.SchemaVersion)
+	}
+	wantSource := "arquivo: " + pdfPath
+	if rep.Generator != wantSource {
+		t.Errorf("generator = %q, esperado %q", rep.Generator, wantSource)
+	}
+	if rep.Summary.Skip != 0 {
+		t.Errorf("resumo deveria avaliar todas as regras sem SKIP: %+v", rep.Summary)
+	}
+}
+
+func TestCheckPDFMissing(t *testing.T) {
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	missing := filepath.Join(t.TempDir(), "nao-existe.pdf")
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--xml", xmlPath, "--pdf", missing}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(errBuf.String(), "PDF") {
+		t.Errorf("stderr deveria indicar falha de leitura do PDF: %s", errBuf.String())
+	}
+}
+
+func TestCheckRequiresOrigemDoPDF(t *testing.T) {
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--xml", xmlPath}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2; stderr = %s", code, errBuf.String())
+	}
+	msg := errBuf.String()
+	if !strings.Contains(msg, "--generator") || !strings.Contains(msg, "--pdf") {
+		t.Errorf("stderr deveria explicar as duas formas: %s", msg)
+	}
+}
+
+func TestCheckRejectsPDFAndGenerator(t *testing.T) {
+	pdfPath := filepath.Join("..", "..", "fixtures", "mutado_r018.pdf")
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", xmlPath, "--pdf", pdfPath, "--generator", "http://127.0.0.1:8080",
+	}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(errBuf.String(), "mutuamente exclusivos") {
+		t.Errorf("stderr deveria indicar ambiguidade: %s", errBuf.String())
+	}
+}
+
 func TestCheckInvalidPDF(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("não é um pdf"))
