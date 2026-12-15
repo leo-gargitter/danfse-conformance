@@ -73,49 +73,5 @@ exposto pela CLI. Os links locais dos documentos do M9 resolvem.
 
 A entrega foi revalidada no branch de trabalho antes do merge: os mesmos quatro comandos
 (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e o `grep` em `NEXT.md`)
-passaram novamente com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T061839-f7fcfc43` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
-`rules --json`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T062140-607e5238` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T062341-0567a674` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T062823-6ea26d53` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T063144-9f028fbe` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T071140-207c33db` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`) passaram com
-código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T071240-1466bc6e` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`) passaram com
-código de saída `0`.
-Revalidação final no branch `devloop/t20261215T072605-39b1d624` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
-`rules --json`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T080640-ffa144e6` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
-`rules --json`) passaram com código de saída `0`.
-
-Revalidação final no branch `devloop/t20261215T083109-12ebb4ae` (2026-12-15): os quatro
-critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
-`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`) passaram
-com código de saída `0`.
+passaram novamente com código de saída `0`, assim como a conferência adicional
+(`gofmt -l .`, `version` e `rules --json`).
