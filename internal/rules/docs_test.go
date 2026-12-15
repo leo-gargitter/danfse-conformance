@@ -116,3 +116,32 @@ func TestREADMEDocumentsUsageAndExitCodes(t *testing.T) {
 		}
 	}
 }
+
+func TestReleaseNotesV010(t *testing.T) {
+	if !strings.Contains(mustReadFile(t, "../../README.md"), "docs/release-v0.1.0.md") {
+		t.Error("README.md não referencia docs/release-v0.1.0.md")
+	}
+	content := mustReadFile(t, "../../docs/release-v0.1.0.md")
+	for _, want := range []string{
+		"v0.1.0",
+		"R-001",
+		"R-018",
+		"CGO_ENABLED=0",
+		"checksums.txt",
+		"gh release download v0.1.0",
+		"M10–M13",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("docs/release-v0.1.0.md sem %q", want)
+		}
+	}
+}
+
+func mustReadFile(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("lendo %s: %v", path, err)
+	}
+	return string(data)
+}
