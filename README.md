@@ -16,7 +16,8 @@ Versão atual: **v0.1.0**, com suporte dual às NTs 008 v1.02 e v1.03 (perfil se
 
 - Go 1.26+ para compilar a partir do código-fonte.
 - Nenhuma dependência externa em tempo de execução; o binário é estático (`CGO_ENABLED=0`).
-- Acesso de rede apenas para o gerador configurado (ou nenhum, no modo subprocesso).
+- Acesso de rede apenas para o gerador configurado (ou nenhum, no modo subprocesso ou com
+  `--pdf`).
 
 ## Instalação
 
@@ -52,8 +53,16 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
   --generator http://127.0.0.1:8080 \
   --report report.json
 
+# valida um PDF já gerado contra o XML (sem chamar o gerador)
+./danfse-conformidade check \
+  --xml fixtures/homologacao.xml \
+  --pdf /tmp/hom.pdf \
+  --nt 1.02 \
+  --report report.json
+
 # imprime o relatório em JSON na saída padrão
 ./danfse-conformidade check --xml nota.xml --generator URL --json
+./danfse-conformidade check --xml nota.xml --pdf danfse.pdf --json
 
 # lista o catálogo de regras (texto ou JSON)
 ./danfse-conformidade rules
@@ -68,12 +77,37 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
 | Flag | Descrição |
 |---|---|
 | `--xml F` | caminho do XML da NFS-e (obrigatório) |
-| `--generator URL\|BIN` | URL `http(s)` do gerador ou executável local (obrigatório) |
+| `--generator URL\|BIN` | URL `http(s)` do gerador ou executável local (obrigatório se `--pdf` não for dado) |
+| `--pdf F` | valida um PDF DANFSe já gerado, sem chamar o gerador (mutuamente exclusivo com `--generator`) |
 | `--report F` | grava o relatório JSON em `F` |
 | `--json` | imprime o relatório JSON na saída padrão |
 | `--stc 0\|1\|2` | situação da NFS-e enviada ao gerador (0 válida, 1 substituída, 2 cancelada) |
 | `--canhoto true\|false` | solicita a inclusão ou não do canhoto |
 | `--nt 1.02\|1.03` | versão da NT 008 aplicada (default `1.03`) |
+
+É obrigatório informar exatamente uma origem do PDF: `--generator` (gera o DANFSe) ou
+`--pdf` (valida um arquivo já gerado). Se nenhum for dado ou os dois forem informados, o
+comando termina com exit code `2` e mensagem explicando as duas formas.
+
+### Modo arquivo (recomendado)
+
+Com `--pdf`, o validador lê um PDF existente e o compara ao XML, **sem chamar o gerador** e
+sem exigir `--generator`. Como o contrato da API do gerador muda entre versões, este é o
+modo recomendado para validar contra qualquer versão do serviço: gere o PDF com a versão
+desejada e passe o arquivo ao validador. No relatório JSON, o campo `generator` registra a
+origem como `arquivo: /caminho/danfse.pdf`.
+
+```bash
+# gera o PDF com o serviço e valida o arquivo resultante
+curl -X POST -H 'Content-Type: application/xml' \
+  --data-binary @fixtures/homologacao.xml \
+  http://127.0.0.1:8091/api/danfse -o /tmp/hom.pdf
+./danfse-conformidade check \
+  --xml fixtures/homologacao.xml \
+  --pdf /tmp/hom.pdf \
+  --nt 1.02 \
+  --report /tmp/hom.json
+```
 
 ### Modos do gerador
 
