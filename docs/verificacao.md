@@ -74,9 +74,9 @@ echo $?  # 1
 O relatório `/tmp/mutado.json` deve conter todas as regras avaliadas (sem `SKIP`), com
 `R-018` em `FAIL` e a evidência da violação.
 
-## Última revalidação
+## Verificação final
 
-Revalidado em 15/12/2026: os quatro critérios de aceite (`go build ./...`,
+Verificado em 15/12/2026: os quatro critérios de aceite (`go build ./...`,
 `go vet ./...`, `go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md`) e a
 conferência adicional (`gofmt -l .`, `version` e `rules --json`) passaram com código de
 saída `0`, com o marco M9 marcado como concluído em `NEXT.md`.
