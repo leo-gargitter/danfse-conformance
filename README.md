@@ -204,6 +204,7 @@ sha256sum -c checksums.txt --ignore-missing
 - [`docs/verificacao.md`](docs/verificacao.md) — roteiro de verificação da release.
 - [`docs/m9-entrega.md`](docs/m9-entrega.md) — entrega do marco M9.
 - [`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md) — verificação final do marco M9.
+- [`docs/m13-entrega.md`](docs/m13-entrega.md) — entrega do marco M13 (fixtures, testes e documentação por versão da NT).
 - [`docs/done-1.02.md`](docs/done-1.02.md) — relatório completo do marco DONE-1.02.
 - [`docs/done-1.02-relatorio.md`](docs/done-1.02-relatorio.md) — relatório completo do fechamento da NT 008 v1.02 (DONE-1.02).
 - [`docs/done-1-02.md`](docs/done-1-02.md) — relatório de encerramento do marco DONE-1.02.
