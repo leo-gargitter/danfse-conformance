@@ -8,7 +8,7 @@
 - [x] M6 — regras de fonte/cor R-012..R-014
 - [x] M7 — regras de campos e valores R-015..R-017
 - [x] M8 — regra de posição/tamanho R-018 (tabela 2.4.5) e fixture mutado provando detecção
-- [ ] M9 — README/docs finais e release v0.1.0
+- [x] M9 — README/docs finais e release v0.1.0
 - [ ] DONE-1.02 — todos os marcos da NT 1.02 marcados, `go test ./...` verde e relatório completo
 
 ## NT 1.03 (02/12/2026) — começar somente após DONE-1.02

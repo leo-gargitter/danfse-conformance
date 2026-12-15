@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,25 +41,45 @@ func TestCheckRequiresFlags(t *testing.T) {
 }
 
 func TestCheckWritesReport(t *testing.T) {
-	dir := t.TempDir()
-	xmlPath := filepath.Join(dir, "nota.xml")
-	if err := os.WriteFile(xmlPath, []byte("<NFSe/>"), 0o644); err != nil {
+	pdfData, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
 		t.Fatal(err)
 	}
+	called := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+		if r.Method != http.MethodPost || r.URL.Path != "/api/danfse" {
+			http.Error(w, "requisição inesperada: "+r.Method+" "+r.URL.Path, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/pdf")
+		_, _ = w.Write(pdfData)
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
 	reportPath := filepath.Join(dir, "report.json")
 	var out, errBuf bytes.Buffer
-	code := run([]string{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--report", reportPath}, &out, &errBuf)
-	if code != 0 {
+	code := run([]string{"check", "--xml", xmlPath, "--generator", srv.URL, "--report", reportPath}, &out, &errBuf)
+	if code != 1 {
 		t.Fatalf("código = %d, stderr = %s", code, errBuf.String())
+	}
+	if !called {
+		t.Fatal("gerador não foi chamado")
 	}
 	data, err := os.ReadFile(reportPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"R-001"`) || !strings.Contains(string(data), `"summary"`) {
-		t.Errorf("relatório inesperado:\n%s", data)
+	report := string(data)
+	if !strings.Contains(report, `"R-001"`) || !strings.Contains(report, `"summary"`) {
+		t.Errorf("relatório inesperado:\n%s", report)
 	}
-	if !strings.Contains(out.String(), "18 SKIP") {
+	if !strings.Contains(report, `"status": "FAIL"`) || strings.Contains(report, `"status": "SKIP"`) {
+		t.Errorf("relatório deveria avaliar as regras:\n%s", report)
+	}
+	if !strings.Contains(out.String(), "FAIL") || strings.Contains(out.String(), "SKIP R-") {
 		t.Errorf("saída inesperada:\n%s", out.String())
 	}
 }
