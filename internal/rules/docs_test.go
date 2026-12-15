@@ -129,6 +129,8 @@ func TestReleaseNotesV010(t *testing.T) {
 		"CGO_ENABLED=0",
 		"checksums.txt",
 		"gh release download v0.1.0",
+		"Checklist de verificação",
+		"go test -count=1 ./...",
 		"M10–M13",
 	} {
 		if !strings.Contains(content, want) {
