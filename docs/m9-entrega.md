@@ -1,0 +1,36 @@
+# Entrega do marco M9 — release v0.1.0
+
+O marco M9 consolida a documentação final e a release **v0.1.0** do
+`danfse-conformidade`, cobrindo o catálogo completo da NT 008 v1.02
+(`R-001` a `R-018`).
+
+## Documentação publicada
+
+- [`README.md`](../README.md) — instalação, uso da CLI, modos do gerador,
+  relatório, código de saída e referências da release.
+- [`docs/regras.md`](regras.md) — catálogo completo com seção da NT,
+  severidade e detalhamento de cada regra.
+- [`docs/release-v0.1.0.md`](release-v0.1.0.md) — conteúdo e limitações da
+  release.
+- [`docs/verificacao.md`](verificacao.md) — roteiro de verificação da release.
+- [`CHANGELOG.md`](../CHANGELOG.md) — histórico da versão v0.1.0.
+
+## Release
+
+- Workflow `.github/workflows/release.yml` publica os artefatos com GoReleaser
+  ao empurrar uma tag `v*`.
+- Configuração `.goreleaser.yaml` compila binários estáticos (`CGO_ENABLED=0`)
+  para `linux`, `darwin` e `windows` em `amd64` e `arm64`, injetando a versão
+  da tag em `main.Version`.
+- `task release` valida build, vet, testes e lint antes de criar a tag anotada
+  `v0.1.0`.
+
+## Critérios de aceite
+
+- `go build ./...`
+- `go vet ./...`
+- `go test -count=1 ./...`
+- `grep -q '^- \[x\] M9' NEXT.md`
+
+O marco está registrado como concluído em [`NEXT.md`](../NEXT.md); o suporte
+dual às NT 1.02 e 1.03 permanece nos marcos seguintes (M10–M13).
