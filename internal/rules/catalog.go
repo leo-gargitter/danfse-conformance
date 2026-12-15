@@ -28,9 +28,9 @@ func CatalogFor(v Version) []Rule {
 	p18Desc := "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)"
 	if v == Version103 {
 		p06Desc = fmt.Sprintf("Cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial (no DANFSe Especial: \"DANFSe Especial v1.0\", \"Operação Não Sujeita ao ISSQN\" 8 pt e ambiente 6 pt)", header)
-		p15Desc = "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; 2.1.3 regApIBSCBSSN e 2.1.7 cAtvSN suprimíveis se ausentes no XML; no DANFSe Especial: seção 3.1.1–3.1.6)"
+		p15Desc = "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; 2.1.3 regApIBSCBSSN e 2.1.7 cAtvSN suprimíveis se ausentes no XML; na 1.03: Total de Ajustes (Deduções/Reduções) 2.1.8, OPERAÇÃO NÃO SUJEITA AO ISSQN, Contribuições Sociais – Retidas, PIS/COFINS de apuração própria até competência 2026, ordem fixa das Informações Complementares com Inf. Imóvel - CIB/CEP, Insc. Imob. e Alíquota no Simples Nacional nos tributos aproximados; no DANFSe Especial: seção 3.1.1–3.1.6)"
 		p16Desc = "Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional; no DANFSe Especial: seção 3.3 e notas do item 3.4.1)"
-		p17Desc = "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado (inclui valores do Simples Nacional, descrições de regApIBSCBSSN e cAtvSN e DANFSe Especial)"
+		p17Desc = "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado (inclui valores do Simples Nacional, descrições de regApIBSCBSSN e cAtvSN e DANFSe Especial; na 1.03: Total de Ajustes, Ajustes da Base de Cálculo sem sinal algébrico, Contribuições Sociais – Retidas somadas, PIS/COFINS por competência e Valor Líquido da NFS-e + IBS/CBS quando não há grupo IBS/CBS na DPS)"
 		p18Desc = "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2)"
 	}
 	return []Rule{

@@ -432,6 +432,9 @@ func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 			missing = append(missing, fmt.Sprintf("bloco %s ausente", block.name))
 			continue
 		}
+		if v == Version103 && block.name == "ISSQN" && m14NotSubjectISSQN(root) && !isEspecialDocXML(doc, xmlData) {
+			continue
+		}
 		for _, field := range block.fields {
 			if len(field.xmlTags) > 0 {
 				if v != Version103 || !rootHasValueAnyTag(root, field.xmlTags...) {
@@ -452,6 +455,9 @@ func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 		} else {
 			missing = append(missing, checkSimplesNacionalFields(doc, text)...)
 		}
+	}
+	if v == Version103 && !isEspecialDocXML(doc, xmlData) {
+		missing = append(missing, m14P15Problems(doc, root)...)
 	}
 	if len(missing) > 0 {
 		return fail("campos mínimos ausentes: " + strings.Join(missing, "; "))
@@ -867,9 +873,21 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 			rateTags = append(rateTags, "pCopropr")
 		}
 	}
+	m14Check := v == Version103 && !isEspecialDocXML(doc, xmlData)
+	skipPisCofins := m14Check && (m14CompetenciaYear(root) > 2026 || firstXMLValue(root, "tpRetPisCofins") == "1")
+	noDPSIBSCBS := m14Check && !m14HasDPSIBSCBS(root)
 	seenExpected := map[string]bool{}
 	for _, tags := range [][]string{moneyTags, rateTags} {
 		for _, tag := range tags {
+			if skipPisCofins && (tag == "vPis" || tag == "vCofins") {
+				continue
+			}
+			if m14Check && (tag == "vCalcAjusteBCISSQN" || tag == "vCalcAjusteBCIBSCBS") {
+				continue
+			}
+			if noDPSIBSCBS && tag == "vTotNF" {
+				continue
+			}
 			for _, v := range leaves[tag] {
 				key := tag + "=" + v
 				if seenExpected[key] {
@@ -964,6 +982,9 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 		}
 	}
 
+	if m14Check {
+		problems = append(problems, m14P17Problems(doc, root)...)
+	}
 	if len(problems) > 0 {
 		return fail(strings.Join(problems, "; "))
 	}

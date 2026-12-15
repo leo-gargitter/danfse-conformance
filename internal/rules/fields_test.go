@@ -60,10 +60,14 @@ func r015PassLines() []string {
 		"BASE DE CALCULO",
 		"ALIQUOTA",
 		"VALOR DO ISSQN",
+		"TOTAL DE AJUSTES (DEDUCOES/REDUCOES)",
 		"TRIBUTOS FEDERAIS",
 		"PIS",
 		"COFINS",
 		"IRRF",
+		"CONTRIBUICOES SOCIAIS - RETIDAS",
+		"PIS - DEBITO APURACAO PROPRIA",
+		"COFINS - DEBITO APURACAO PROPRIA",
 		"IBS/CBS",
 		"IBS",
 		"CBS",
@@ -71,6 +75,7 @@ func r015PassLines() []string {
 		"VALOR DO SERVICO",
 		"VALOR LIQUIDO",
 		"INFORMACOES COMPLEMENTARES",
+		"TOTAIS APROXIMADOS DOS TRIBUTOS cfe. Lei 12.741/2012: Federais: R$ 100,00; Estaduais: R$ 0,00; Municipais: R$ 10,00",
 	}
 }
 
@@ -177,6 +182,8 @@ func r017PassLines() []string {
 		"R$ 9.750,00",
 		"R$ 400,00",
 		"R$ 9.839,76",
+		"R$ 2.300,00",
+		"R$ 1.025,00",
 		"R$ 8,98",
 		"R$ 0,00",
 		"R$ 80,78",

@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/leo-gargitter/danfse-conformidade/internal/pdf"
 	"github.com/leo-gargitter/danfse-conformidade/internal/report"
@@ -199,7 +200,34 @@ func isGray5(c pdf.Color) bool {
 	return math.Abs(c.R-c.G) <= 0.01 && math.Abs(c.G-c.B) <= 0.01 && math.Abs(c.R-target) <= tol
 }
 
+func repairUTF8Mojibake(s string) string {
+	hasHigh := false
+	for _, r := range s {
+		if r > 0xFF {
+			return s
+		}
+		if r >= 0x80 {
+			hasHigh = true
+		}
+	}
+	if !hasHigh {
+		return s
+	}
+	b := make([]byte, 0, len(s))
+	for _, r := range s {
+		if r > 0xFF {
+			return s
+		}
+		b = append(b, byte(r))
+	}
+	if utf8.Valid(b) {
+		return string(b)
+	}
+	return s
+}
+
 func normalizeText(s string) string {
+	s = repairUTF8Mojibake(s)
 	s = strings.Map(func(r rune) rune {
 		switch r {
 		case 'á', 'à', 'â', 'ã', 'ä':
@@ -214,6 +242,8 @@ func normalizeText(s string) string {
 			return 'u'
 		case 'ç':
 			return 'c'
+		case '–', '—', '−':
+			return '-'
 		case 'Á', 'À', 'Â', 'Ã', 'Ä':
 			return 'A'
 		case 'É', 'È', 'Ê', 'Ë':
@@ -604,6 +634,16 @@ var fieldLabelNames = map[string]bool{
 	"DESCRICAO DO CODIGO DA ATIVIDADE DO SIMPLES NACIONAL":             true,
 	"DESCRICAO DA ATIVIDADE DO SIMPLES NACIONAL":                       true,
 	"ATIVIDADE DO SIMPLES NACIONAL":                                    true,
+	"TOTAL DE AJUSTES":                                                 true,
+	"TOTAL DE AJUSTES (DEDUCOES/REDUCOES)":                             true,
+	"AJUSTES DA BASE DE CALCULO":                                       true,
+	"CONTRIBUICOES SOCIAIS":                                            true,
+	"CONTRIBUICOES SOCIAIS - RETIDAS":                                  true,
+	"PIS - DEBITO APURACAO PROPRIA":                                    true,
+	"COFINS - DEBITO APURACAO PROPRIA":                                 true,
+	"INSC. IMOB.":                                                      true,
+	"INSC. IMOB":                                                       true,
+	"ALIQUOTA NO SIMPLES NACIONAL":                                     true,
 }
 
 func trimLabelName(norm string) string {
