@@ -41,3 +41,6 @@ dual às NT 1.02 e 1.03 permanece nos marcos seguintes (M10–M13).
 
 Verificação executada na entrega: `go build ./...`, `go vet ./...` e
 `go test -count=1 ./...` verdes, com `NEXT.md` marcando `M9` como concluído.
+
+Revalidado sobre a branch `main` atual: build, vet, testes e a marcação de `M9`
+em `NEXT.md` permanecem conformes.
