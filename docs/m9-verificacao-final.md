@@ -77,3 +77,6 @@ conferência de `gofmt`, `version` e `rules --json`, mantendo todos os resultado
 A entrega consolidada do M9 sobre a base atual repete os mesmos critérios de aceite, com
 `NEXT.md` marcando o marco como concluído e a documentação da release v0.1.0 alinhada ao
 binário `danfse-conformidade`.
+
+A revalidação no worktree isolado `t20261215T103056-2805f45b` sobre `main` também passou
+nos quatro critérios de aceite e na conferência adicional, sem conflitos de merge.
