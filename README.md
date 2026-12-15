@@ -112,4 +112,5 @@ git push origin v0.1.0
   CI de build/vet/test e documentação, cobrindo a NT 008 v1.02.
 - Suporte dual NT 1.02 + 1.03 (`--nt 1.02|1.03`) previsto nos marcos M10–M13 em `NEXT.md`.
 
+Histórico de versões em [`CHANGELOG.md`](CHANGELOG.md).
 Status dos marcos em `NEXT.md`; arquitetura e especificação em `SPEC.md`.
