@@ -70,3 +70,7 @@ pendências, `version` imprimindo `danfse-conformidade 0.1.0` e `rules --json` l
 O teste `TestReleaseBuildMatchesGoReleaserConfig` compila o binário com as mesmas
 `ldflags` do `.goreleaser.yaml`, confere a versão injetada e valida o catálogo completo
 exposto pela CLI. Os links locais dos documentos do M9 resolvem.
+
+A entrega foi revalidada no branch de trabalho antes do merge: os mesmos quatro comandos
+(`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e o `grep` em `NEXT.md`)
+passaram novamente com código de saída `0`.
