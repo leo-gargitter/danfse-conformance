@@ -31,7 +31,7 @@ Expand-Archive danfse-conformidade_0.1.0_windows_amd64.zip -DestinationPath .
 Também é possível compilar localmente com Go 1.26:
 
 ```bash
-go build -o danfse-conformidade ./cmd/danfse-conformidade
+CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
 ```
 
 ## Uso
