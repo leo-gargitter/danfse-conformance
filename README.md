@@ -152,8 +152,8 @@ go test -count=1 ./...
 ```
 
 Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`, `task verify`). A task
-`task verify` executa build, vet, testes, lint e confere a marcação do marco M9 em
-`NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
+`task verify` executa build, vet, testes, lint e confere a marcação dos marcos M9 e
+DONE-1.02 em `NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
 
 ## Release
 
