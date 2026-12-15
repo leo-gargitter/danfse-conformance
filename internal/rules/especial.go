@@ -65,9 +65,9 @@ func isEspecialXML(root *xmlNode) bool {
 		return false
 	}
 	for _, tag := range []string{
-		"imovel", "gLocacao", "gUnidImob", "pCopropr", "vTotOper",
+		"gLocacao", "pCopropr", "vTotOper",
 		"bensMoveis", "bemMovel", "cNCMBemMovel", "xNCMBemMovel", "qtdNCMBemMovel",
-		"condominios", "gCobranca", "gDesconto", "cCIB", "inscImobFisc",
+		"condominios", "gCobranca", "gDesconto",
 	} {
 		if root.hasTag(tag) {
 			return true

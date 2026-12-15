@@ -48,9 +48,9 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
 | R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
 | R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
-| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; 2.1.3 regApIBSCBSSN e 2.1.7 cAtvSN suprimíveis se ausentes no XML; no DANFSe Especial: seção 3.1.1–3.1.6) |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; 2.1.3 regApIBSCBSSN e 2.1.7 cAtvSN suprimíveis se ausentes no XML; na 1.03: Total de Ajustes (Deduções/Reduções) 2.1.8, OPERAÇÃO NÃO SUJEITA AO ISSQN, Contribuições Sociais – Retidas, PIS/COFINS de apuração própria até competência 2026, ordem fixa das Informações Complementares com Inf. Imóvel - CIB/CEP, Insc. Imob. e Alíquota no Simples Nacional nos tributos aproximados; no DANFSe Especial: seção 3.1.1–3.1.6) |
 | R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional; no DANFSe Especial: seção 3.3 e notas do item 3.4.1) |
-| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional, descrições de regApIBSCBSSN e cAtvSN e DANFSe Especial) e nada é inventado |
+| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional, descrições de regApIBSCBSSN e cAtvSN e DANFSe Especial; na 1.03: Total de Ajustes, Ajustes da Base de Cálculo sem sinal algébrico, Contribuições Sociais – Retidas somadas, PIS/COFINS por competência e Valor Líquido da NFS-e + IBS/CBS quando não há grupo IBS/CBS na DPS) e nada é inventado |
 | R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2) |
 
 ### Diferenças entre 1.02 e 1.03
@@ -152,6 +152,13 @@ exige a descrição do código da atividade do Simples (tag `cAtvSN`, label
 no XML. Na NT 1.02 não há bloco do Simples Nacional, nem renumeração, nem
 esses campos.
 
+Na NT 1.03, R-015 também verifica os rótulos e condições do bloco ISSQN
+("Total de Ajustes (Deduções/Reduções)" e "OPERAÇÃO NÃO SUJEITA AO ISSQN" quando
+não sujeito), do bloco Federal ("Contribuições Sociais – Retidas", PIS/COFINS
+de apuração própria somente até competência 2026) e das Informações
+Complementares (ordem fixa, "Inf. Imóvel - CIB/CEP", "Insc. Imob." e
+"Alíquota no Simples Nacional" nos tributos aproximados).
+
 ### R-016 — Supressões permitidas (NT 2.3)
 
 Blocos formalmente suprimidos devem trazer os textos de substituição previstos;
@@ -168,6 +175,13 @@ valores e alíquotas do Simples Nacional (`vReceitaBrutaSN`, `pIBSSN`,
 `vIBSSN`, `pCBSSN`, `vCBSSN`) e as descrições correspondentes às tags
 `regApIBSCBSSN` (2.1.3) e `cAtvSN` (2.1.7) quando presentes no XML; o perfil
 1.02 ignora esses campos.
+
+Na NT 1.03, R-017 também confere o Total de Ajustes (soma dos ajustes ISSQN e
+IBS/CBS), os Ajustes da Base de Cálculo impressos sem sinal algébrico, a soma
+das Contribuições Sociais – Retidas (incluindo PIS/COFINS retidos quando
+`tpRetPisCofins = 1`), a competência máxima de 2026 para PIS/COFINS de apuração
+própria e o Valor Líquido da NFS-e + IBS/CBS refletindo `vLiq` quando a DPS não
+traz o grupo `IBSCBS`.
 
 ### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
 
