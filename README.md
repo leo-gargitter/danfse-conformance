@@ -154,6 +154,13 @@ git push origin v0.1.0
 Sem Taskfile, crie a tag manualmente com
 `git tag -a v0.1.0 -m "release v0.1.0"`.
 
+Depois de publicada, a release pode ser baixada e verificada com o GitHub CLI:
+
+```bash
+gh release download v0.1.0
+sha256sum -c checksums.txt --ignore-missing
+```
+
 ## Versões
 
 - **v0.1.0** — catálogo v1 completo (`R-001`..`R-018`), relatório JSON/texto, CLI `check`/`rules`,
