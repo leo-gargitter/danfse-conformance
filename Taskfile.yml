@@ -15,7 +15,7 @@ tasks:
       - test -z "$(gofmt -l .)"
       - go vet ./...
   verify:
-    desc: Executa os critérios de aceite do marco DONE-1.02
+    desc: Executa os critérios de aceite dos marcos DONE-1.02 e DONE-1.03
     cmds:
       - task: build
       - task: vet
@@ -23,6 +23,7 @@ tasks:
       - task: lint
       - grep -q '^- \[x\] M9' NEXT.md
       - grep -q '^- \[x\] DONE-1.02' NEXT.md
+      - grep -q '^- \[x\] DONE-1.03' NEXT.md
   release:
     desc: Valida o projeto e cria a tag anotada da release v0.1.0
     vars:

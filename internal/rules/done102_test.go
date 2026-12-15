@@ -29,8 +29,11 @@ func TestDone102AceiteNextERelatorio(t *testing.T) {
 		t.Error("NEXT.md não marca M13 como concluído")
 	}
 	for _, m := range []string{"DONE-1.03"} {
-		if !strings.Contains(content, "- [ ] "+m+" ") {
-			t.Errorf("NEXT.md não mantém %s pendente", m)
+		if !strings.Contains(content, "- [x] "+m+" ") {
+			t.Errorf("NEXT.md não marca %s como concluído", m)
+		}
+		if strings.Contains(content, "- [ ] "+m+" ") {
+			t.Errorf("NEXT.md ainda mantém %s pendente", m)
 		}
 	}
 

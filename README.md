@@ -2,14 +2,15 @@
 
 Validação **independente** do DANFSe gerado pelo serviço oficial
 ([calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse))
-contra a Nota Técnica Nº 008 – v1.02 (14/07/2026) da SE/CGNFS-e.
+contra a Nota Técnica Nº 008 – v1.02 (14/07/2026) e v1.03 (02/12/2026) da SE/CGNFS-e.
 
 Recebe o XML de uma NFS-e, gera o PDF com o serviço oficial da Receita e julga o documento
 gerado — layout, campos, fontes, cores, QR Code e valores — sem reutilizar código do gerador.
 O PDF final é interpretado de forma independente (`internal/pdf`) e comparado com o XML de
 entrada e com as regras extraídas da NT (`internal/rules`).
 
-Versão atual: **v0.1.0** (NT 008 v1.02).
+Versão atual: **v0.1.0**, com suporte dual às NTs 008 v1.02 e v1.03 (perfil selecionado por
+`--nt`, default `1.03`).
 
 ## Requisitos
 
@@ -156,8 +157,8 @@ go test -count=1 ./...
 ```
 
 Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`, `task verify`). A task
-`task verify` executa build, vet, testes, lint e confere a marcação dos marcos M9 e
-DONE-1.02 em `NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
+`task verify` executa build, vet, testes, lint e confere a marcação dos marcos M9,
+DONE-1.02 e DONE-1.03 em `NEXT.md`. O CI em `.github/workflows/ci.yml` executa build, vet e test em cada push/PR.
 
 ## Release
 
@@ -189,9 +190,10 @@ sha256sum -c checksums.txt --ignore-missing
 
 - **v0.1.0** — catálogo v1 completo (`R-001`..`R-018`), relatório JSON/texto, CLI
   `check`/`rules`/`version`, CI de build/vet/test e documentação, cobrindo a NT 008 v1.02.
-- Suporte dual NT 1.02 + 1.03 (`--nt 1.02|1.03`, default `1.03`) com perfis de regras
-  parametrizados, bloco Simples Nacional, DANFSe Especial/Anexo II, fixtures das duas
-  versões e relatório que declara a NT aplicada (`docs/regras.md`).
+- **NT 008 v1.03 (DONE-1.03)** — suporte dual NT 1.02 + 1.03 (`--nt 1.02|1.03`, default
+  `1.03`) com perfis de regras parametrizados, bloco Simples Nacional, DANFSe Especial/Anexo
+  II, fixtures das duas versões e relatório que declara a NT aplicada (`docs/regras.md` e
+  `docs/done-1.03.md`).
 
 ## Documentação
 
@@ -204,8 +206,9 @@ sha256sum -c checksums.txt --ignore-missing
 - [`docs/m9-entrega.md`](docs/m9-entrega.md) — entrega do marco M9.
 - [`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md) — verificação final do marco M9.
 - [`docs/m13-entrega.md`](docs/m13-entrega.md) — entrega do marco M13 (fixtures, testes e documentação por versão da NT).
+- [`docs/done-1.03.md`](docs/done-1.03.md) — relatório de encerramento do marco DONE-1.03 (perfis NT 1.02 e 1.03).
 - [`docs/done-1.02.md`](docs/done-1.02.md) — relatório completo do marco DONE-1.02.
 - [`docs/done-1.02-relatorio.md`](docs/done-1.02-relatorio.md) — relatório completo do fechamento da NT 008 v1.02 (DONE-1.02).
 - [`docs/done-1-02.md`](docs/done-1-02.md) — relatório de encerramento do marco DONE-1.02.
 - [`docs/nt-008-se-cgnfse-danfse-v1-02.pdf`](docs/nt-008-se-cgnfse-danfse-v1-02.pdf) — Nota Técnica Nº 008 v1.02, base da v0.1.0.
-- [`docs/nt-008-se-cgnfse-danfse-v1-03.pdf`](docs/nt-008-se-cgnfse-danfse-v1-03.pdf) — Nota Técnica Nº 008 v1.03, alvo dos marcos M10–M13.
+- [`docs/nt-008-se-cgnfse-danfse-v1-03.pdf`](docs/nt-008-se-cgnfse-danfse-v1-03.pdf) — Nota Técnica Nº 008 v1.03, base do perfil 1.03 (M10–M13/DONE-1.03).

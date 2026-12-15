@@ -1,5 +1,18 @@
 # Changelog
 
+## Não publicado — suporte dual NT 008 v1.02 + v1.03 (DONE-1.03)
+
+### Adicionado
+
+- Perfis de regras parametrizados por versão da NT: `--nt 1.02|1.03` (default `1.03`),
+  com relatório declarando a NT aplicada (`nt` no JSON e `NT aplicada:` no texto).
+- Cabeçalho "DANFSe v2.1" no perfil 1.03 (versus "DANFSe v2.0" no 1.02).
+- Bloco 2.1.11 — Dados do Simples Nacional, renumeração 2.1.12–2.1.14 e supressão 2.3.3.
+- DANFSe Especial (seção 3 e Anexo II).
+- Fixtures e documentação por versão (`homologacao_nt102.xml`, `homologacao_nt103.xml`,
+  `cabecalho_nt102.pdf`, `cabecalho_nt103.pdf`, `docs/regras.md`, `docs/done-1.03.md`).
+
+
 ## v0.1.0 — 2026-12-15
 
 Primeira versão do validador independente do DANFSe, cobrindo a NT 008 v1.02.
