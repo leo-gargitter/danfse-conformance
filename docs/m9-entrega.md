@@ -27,6 +27,8 @@ O marco M9 consolida a documentação final e a release **v0.1.0** do
 
 ## Critérios de aceite
 
+O roteiro completo de verificação está em [`verificacao.md`](verificacao.md).
+
 - `go build ./...`
 - `go vet ./...`
 - `go test -count=1 ./...`
