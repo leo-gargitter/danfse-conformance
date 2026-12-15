@@ -88,5 +88,9 @@ DONE-1.02 também passou em `go build ./...`, `go vet ./...`,
 A revalidação em worktree isolado (15/12/2026) repetiu os quatro critérios de aceite e a
 conferência adicional, novamente com todos os resultados verdes e o marco M9 concluído.
 
+O fechamento do DONE-1.02 foi revalidado no worktree isolado (15/12/2026) com `go build ./...`,
+`go vet ./...`, `go test -count=1 ./...`, `gofmt -l .` e `grep -q '^- \[x\] DONE-1.02' NEXT.md`
+verdes, sem conflitos com a `main`.
+
 A task `release` cria apenas a tag anotada localmente; o envio para o remoto é manual
 (`git push origin v0.1.0`).
