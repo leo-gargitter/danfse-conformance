@@ -131,3 +131,26 @@ func TestR014ContentTypographyEdgeCases(t *testing.T) {
 			"BT /F3 6 Tf 20 680 Td (https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=x) Tj ET"})
 	assertStatus(t, r.Evaluate(withQR, nil), report.StatusPass)
 }
+
+func TestR013Block212LabelTypography(t *testing.T) {
+	r := ruleByID(t, "R-013")
+	label := "BT /F1 7 Tf 20 700 Td (NUMERO DA NFS-E:) Tj ET"
+	ok := buildTestDoc(t, testPage{resources: m6Resources(false), content: label})
+	assertStatus(t, r.Evaluate(ok, nil), report.StatusPass)
+
+	notBold := buildTestDoc(t, testPage{resources: m6Resources(false),
+		content: "BT /F2 7 Tf 20 700 Td (NUMERO DA NFS-E:) Tj ET"})
+	res := r.Evaluate(notBold, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "negrito") {
+		t.Errorf("evidência sem negrito: %s", res.Evidence)
+	}
+
+	wrongFont := buildTestDoc(t, testPage{resources: m6Resources(false),
+		content: "BT /F3 7 Tf 20 700 Td (NUMERO DA NFS-E:) Tj ET"})
+	res = r.Evaluate(wrongFont, nil)
+	assertStatus(t, res, report.StatusFail)
+	if !strings.Contains(res.Evidence, "Arial") {
+		t.Errorf("evidência sem Arial: %s", res.Evidence)
+	}
+}
