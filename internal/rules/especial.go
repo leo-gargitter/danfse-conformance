@@ -297,6 +297,14 @@ func especialCoreBlocks() []especialBlock {
 			fields: []especialField{
 				{"CNPJ/CPF/NIF", []string{"CNPJ / CPF / NIF", "CNPJ/CPF/NIF", "CNPJ", "CPF"}, nil},
 				{"Nome/Razão social", []string{"NOME / NOME EMPRESARIAL", "NOME EMPRESARIAL", "NOME", "RAZAO SOCIAL"}, nil},
+				{"Regime de Apuração Tributária pelo SN para IBS/CBS", []string{
+					"REG. APUR. TRIBUTARIA PELO SN PARA IBS/CBS",
+					"REGIME DE APURACAO TRIBUTARIA PELO SN PARA IBS/CBS",
+					"REGIME DE APURACAO TRIBUTARIA PELO SN PARA IBS E CBS",
+					"REGIME DE APURACAO PELO SIMPLES NACIONAL PARA IBS/CBS",
+					"REGIME DE APURACAO TRIBUTARIA PELO SIMPLES NACIONAL PARA IBS/CBS",
+					"REGIME DE APURACAO IBS/CBS NO SIMPLES NACIONAL",
+				}, []string{"regApIBSCBSSN"}},
 			},
 		},
 		{
@@ -369,7 +377,12 @@ func especial31Blocks(root *xmlNode, key string) []especialBlock {
 				{"Local da Prestação / Sigla UF / País", []string{"LOCAL DA PRESTACAO / SIGLA UF / PAIS", "LOCAL DA OPERACAO / SIGLA UF / PAIS", "LOCAL DA PRESTACAO", "LOCAL DA OPERACAO"}, nil},
 				{"Descrição do Código de Tributação Nacional", []string{"DESCRICAO DO CODIGO DE TRIBUTACAO NACIONAL", "DESCRICAO DA TRIBUTACAO NACIONAL"}, nil},
 				{"Descrição do Código da NBS", []string{"DESCRICAO DA NBS", "DESCRICAO DO CODIGO DA NBS"}, nil},
-				{"Descrição do Código da Atividade do Simples Nacional", []string{"CODIGO DA ATIVIDADE DO SIMPLES NACIONAL", "DESCRICAO DO CODIGO DA ATIVIDADE DO SIMPLES NACIONAL", "ATIVIDADE DO SIMPLES NACIONAL"}, nil},
+				{"Descrição do Código da Atividade do Simples Nacional", []string{
+					"CODIGO DA ATIVIDADE DO SIMPLES NACIONAL",
+					"DESCRICAO DO CODIGO DA ATIVIDADE DO SIMPLES NACIONAL",
+					"DESCRICAO DA ATIVIDADE DO SIMPLES NACIONAL",
+					"ATIVIDADE DO SIMPLES NACIONAL",
+				}, []string{"cAtvSN"}},
 				{"Descrição da Operação", []string{"DESCRICAO DA OPERACAO", "DESCRICAO DO SERVICO"}, nil},
 			},
 		},
@@ -477,7 +490,7 @@ func checkEspecialFields(doc *pdf.Document, root *xmlNode) []string {
 		if len(tags) == 0 {
 			return true
 		}
-		return rootHasAnyTag(root, tags...)
+		return rootHasValueAnyTag(root, tags...)
 	}
 	hasXML := root != nil
 	var missing []string
@@ -527,6 +540,9 @@ func checkEspecialFields(doc *pdf.Document, root *xmlNode) []string {
 			continue
 		}
 		for _, f := range block.fields {
+			if hasXML && len(f.xmlTags) > 0 && !xmlPresent(f.xmlTags) {
+				continue
+			}
 			if !fieldSatisfied(doc, key, f, root) {
 				missing = append(missing, fmt.Sprintf("%s: %s ausente", block.name, f.name))
 			}
