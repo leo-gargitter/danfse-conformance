@@ -58,8 +58,9 @@ ou `danfse-conformidade_0.1.0_windows_arm64.zip`.
 
 ## Última revalidação
 
-Revalidado em 15/12/2026: `go build ./...`, `go vet ./...` e `go test -count=1 ./...`
-verdes, com o marco M9 marcado como concluído em `NEXT.md`.
+Revalidado em 15/12/2026 em worktree isolado: `go build ./...`, `go vet ./...`,
+`go test -count=1 ./...` e `grep -q '^- \[x\] M9' NEXT.md` verdes, com o marco M9
+marcado como concluído em `NEXT.md`.
 
 A task `release` cria apenas a tag anotada localmente; o envio para o remoto é manual
 (`git push origin v0.1.0`).
