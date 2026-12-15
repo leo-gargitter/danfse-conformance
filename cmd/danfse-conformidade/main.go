@@ -1,15 +1,18 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"text/tabwriter"
 
+	"github.com/leo-gargitter/danfse-conformidade/internal/generator"
+	"github.com/leo-gargitter/danfse-conformidade/internal/pdf"
 	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 	"github.com/leo-gargitter/danfse-conformidade/internal/rules"
+	"github.com/leo-gargitter/danfse-conformidade/internal/runner"
 )
 
 func main() {
@@ -86,25 +89,41 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "erro: --generator é obrigatório")
 		return 2
 	}
-	if _, err := os.Stat(*xmlPath); err != nil {
+	xmlData, err := os.ReadFile(*xmlPath)
+	if err != nil {
 		fmt.Fprintf(stderr, "erro: XML inacessível: %v\n", err)
 		return 2
 	}
-	if _, err := url.ParseRequestURI(*generatorURL); err != nil {
-		fmt.Fprintf(stderr, "erro: URL do gerador inválida: %v\n", err)
+	gen, err := generator.New(*generatorURL)
+	if err != nil {
+		fmt.Fprintf(stderr, "erro: gerador inválido: %v\n", err)
+		return 2
+	}
+
+	res, err := runner.Run(context.Background(), runner.Config{
+		XMLPath:   *xmlPath,
+		Generator: gen,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "erro: %v\n", err)
 		return 2
 	}
 
 	rep := report.New(*xmlPath, *generatorURL)
+	doc, parseErr := pdf.Parse(res.PDF)
 	for _, r := range rules.Catalog() {
-		rep.Add(report.RuleResult{
-			ID:          r.ID,
-			Section:     r.Section,
-			Severity:    r.Severity,
-			Description: r.Description,
-			Status:      report.StatusSkip,
-			Evidence:    "checagem ainda não implementada",
-		})
+		if parseErr != nil {
+			rep.Add(report.RuleResult{
+				ID:          r.ID,
+				Section:     r.Section,
+				Severity:    r.Severity,
+				Description: r.Description,
+				Status:      report.StatusFail,
+				Evidence:    fmt.Sprintf("não foi possível interpretar o PDF: %v", parseErr),
+			})
+			continue
+		}
+		rep.Add(r.Evaluate(doc, xmlData))
 	}
 	rep.Finalize()
 
