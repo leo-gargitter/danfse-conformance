@@ -11,6 +11,11 @@ entrada e com as regras extraídas da NT (`internal/rules`).
 
 Versão atual: **v0.1.0** (NT 008 v1.02).
 
+## Requisitos
+
+- Go 1.26+ para compilar a partir do código-fonte.
+- Nenhuma dependência externa em tempo de execução; o binário é estático (`CGO_ENABLED=0`).
+
 ## Instalação
 
 A partir de uma release `v0.1.0`, baixe o arquivo correspondente ao seu sistema e
