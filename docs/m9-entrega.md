@@ -13,6 +13,8 @@ O marco M9 consolida a documentação final e a release **v0.1.0** do
 - [`docs/release-v0.1.0.md`](release-v0.1.0.md) — conteúdo e limitações da
   release.
 - [`docs/verificacao.md`](verificacao.md) — roteiro de verificação da release.
+- [`docs/m9-verificacao-final.md`](m9-verificacao-final.md) — verificação final do
+  marco M9.
 - [`CHANGELOG.md`](../CHANGELOG.md) — histórico da versão v0.1.0.
 
 ## Release
