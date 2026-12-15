@@ -180,9 +180,13 @@ sha256sum -c checksums.txt --ignore-missing
   `check`/`rules`/`version`, CI de build/vet/test e documentação, cobrindo a NT 008 v1.02.
 - Suporte dual NT 1.02 + 1.03 (`--nt 1.02|1.03`) previsto nos marcos M10–M13 em `NEXT.md`.
 
-Histórico de versões em [`CHANGELOG.md`](CHANGELOG.md).
-Status dos marcos em `NEXT.md`; arquitetura e especificação em `SPEC.md`.
-Conteúdo e limitações da release em [`docs/release-v0.1.0.md`](docs/release-v0.1.0.md);
-roteiro de verificação em [`docs/verificacao.md`](docs/verificacao.md).
-Entrega e verificação final do marco M9 em [`docs/m9-entrega.md`](docs/m9-entrega.md) e
-[`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md).
+## Documentação
+
+- [`SPEC.md`](SPEC.md) — arquitetura, catálogo de regras e critérios de aceite do projeto.
+- [`NEXT.md`](NEXT.md) — status dos marcos de implementação.
+- [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões.
+- [`docs/regras.md`](docs/regras.md) — catálogo completo de regras e seções da NT.
+- [`docs/release-v0.1.0.md`](docs/release-v0.1.0.md) — conteúdo e limitações da release.
+- [`docs/verificacao.md`](docs/verificacao.md) — roteiro de verificação da release.
+- [`docs/m9-entrega.md`](docs/m9-entrega.md) — entrega do marco M9.
+- [`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md) — verificação final do marco M9.
