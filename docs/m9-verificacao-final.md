@@ -91,3 +91,6 @@ saída `0` em todos os comandos:
 | `test -z "$(gofmt -l .)"` | passou |
 | `go run ./cmd/danfse-conformidade version` | `danfse-conformidade 0.1.0` |
 | `go run ./cmd/danfse-conformidade rules --json` | 18 regras (`R-001` a `R-018`) |
+
+A revalidação foi repetida no branch de trabalho `devloop/t20261215T091146-d89c2775`
+sobre a árvore atual de `main`, com os mesmos quatro critérios de aceite verdes.
