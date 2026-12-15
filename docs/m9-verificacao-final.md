@@ -109,3 +109,8 @@ Revalidação final no branch `devloop/t20261215T072605-39b1d624` (2026-12-15): 
 critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
 `grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
 `rules --json`) passaram com código de saída `0`.
+
+Revalidação final no branch `devloop/t20261215T080640-ffa144e6` (2026-12-15): os quatro
+critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
+`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
+`rules --json`) passaram com código de saída `0`.
