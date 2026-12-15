@@ -111,7 +111,18 @@ O catálogo completo (`R-001` a `R-018`), com seção da NT, severidade e descri
 [`docs/regras.md`](docs/regras.md). As fontes da NT estão em `docs/`.
 
 Fixtures em `fixtures/`: `homologacao.xml` (NFS-e de homologação) e `mutado_r018.pdf`
-(PDF mutado que viola a regra `R-018`).
+(PDF mutado que viola a regra `R-018`). Para reproduzir um relatório de falha com o PDF
+mutado, aponte `--generator` para um executável local que devolva o arquivo:
+
+```bash
+printf '#!/bin/sh\ncat fixtures/mutado_r018.pdf\n' > /tmp/gerador-mutado.sh
+chmod +x /tmp/gerador-mutado.sh
+./danfse-conformidade check \
+  --xml fixtures/homologacao.xml \
+  --generator /tmp/gerador-mutado.sh \
+  --report mutado.json
+echo $?  # 1 — R-018 FAIL com a evidência da violação
+```
 
 ## Arquitetura
 
