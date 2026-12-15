@@ -21,6 +21,13 @@ tar -xzf danfse-conformidade_0.1.0_linux_amd64.tar.gz
 ./danfse-conformidade version
 ```
 
+No Windows, os artefatos são distribuídos em `.zip`:
+
+```powershell
+Expand-Archive danfse-conformidade_0.1.0_windows_amd64.zip -DestinationPath .
+.\danfse-conformidade.exe version
+```
+
 Também é possível compilar localmente com Go 1.26:
 
 ```bash
