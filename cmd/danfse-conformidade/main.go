@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
@@ -91,6 +93,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	generatorTarget := fs.String("generator", "", "URL do gerador do DANFSe (http/https) ou caminho de executável local")
 	pdfPath := fs.String("pdf", "", "caminho de um PDF DANFSe já gerado (dispensa --generator)")
 	reportPath := fs.String("report", "", "caminho do relatório JSON de saída")
+	htmlPath := fs.String("html", "", "caminho do relatório HTML autocontido de saída")
 	asJSON := fs.Bool("json", false, "imprime o relatório em JSON na saída padrão")
 	stc := fs.String("stc", "", "situação da NFS-e: 0 válida, 1 substituída ou 2 cancelada")
 	canhoto := fs.String("canhoto", "", "inclui o canhoto no DANFSe: true ou false")
@@ -170,6 +173,9 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	}
 	rep := report.New(*xmlPath, source)
 	rep.NT = string(ntVersion)
+	rep.ToolVersion = Version
+	rep.PDFSHA256 = sha256Hex(res.PDF)
+	rep.XMLSHA256 = sha256Hex(xmlData)
 	doc, parseErr := pdf.Parse(res.PDF)
 	for _, r := range rules.CatalogFor(ntVersion) {
 		if parseErr != nil {
@@ -205,6 +211,24 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 
+	if *htmlPath != "" {
+		f, err := os.Create(*htmlPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: não foi possível criar relatório HTML: %v\n", err)
+			return 2
+		}
+		err = rep.WriteHTML(f)
+		closeErr := f.Close()
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: não foi possível escrever relatório HTML: %v\n", err)
+			return 2
+		}
+		if closeErr != nil {
+			fmt.Fprintf(stderr, "erro: não foi possível fechar relatório HTML: %v\n", closeErr)
+			return 2
+		}
+	}
+
 	if *asJSON {
 		if err := rep.WriteJSON(stdout); err != nil {
 			fmt.Fprintln(stderr, err)
@@ -217,4 +241,9 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return rep.ExitCode()
+}
+
+func sha256Hex(data []byte) string {
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
 }

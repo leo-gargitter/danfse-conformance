@@ -400,3 +400,67 @@ func TestRulesNTProfile(t *testing.T) {
 		t.Errorf("catálogo 1.02 sem DANFSe v2.0:\n%s", out.String())
 	}
 }
+
+func TestCheckWritesHTML(t *testing.T) {
+	pdfPath, err := filepath.Abs(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	dir := t.TempDir()
+	htmlPath := filepath.Join(dir, "rel.html")
+	reportPath := filepath.Join(dir, "rel.json")
+
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", xmlPath, "--pdf", pdfPath, "--nt", "1.02",
+		"--html", htmlPath, "--report", reportPath,
+	}, &out, &errBuf)
+	if code != 1 {
+		t.Fatalf("código = %d, esperado 1; stderr = %s", code, errBuf.String())
+	}
+	if _, err := os.Stat(reportPath); err != nil {
+		t.Errorf("relatório JSON não gravado: %v", err)
+	}
+	if !strings.Contains(out.String(), "FAIL R-018") {
+		t.Errorf("saída texto inesperada:\n%s", out.String())
+	}
+	data, err := os.ReadFile(htmlPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(data)
+	for _, want := range []string{
+		"<!DOCTYPE html>", "NT aplicada</dt><dd>1.02", "FAIL", "R-018",
+		"danfse-conformidade " + Version,
+		sha256Hex(mustReadFile(t, pdfPath)),
+		sha256Hex(mustReadFile(t, xmlPath)),
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("HTML sem %q", want)
+		}
+	}
+}
+
+func TestCheckHTMLWriteFailure(t *testing.T) {
+	pdfPath := filepath.Join("..", "..", "fixtures", "mutado_r018.pdf")
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	htmlPath := filepath.Join(t.TempDir(), "pasta-inexistente", "rel.html")
+	var out, errBuf bytes.Buffer
+	code := run([]string{"check", "--xml", xmlPath, "--pdf", pdfPath, "--html", htmlPath}, &out, &errBuf)
+	if code != 2 {
+		t.Fatalf("código = %d, esperado 2; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(errBuf.String(), "HTML") {
+		t.Errorf("stderr deveria indicar falha no HTML: %s", errBuf.String())
+	}
+}
+
+func mustReadFile(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
