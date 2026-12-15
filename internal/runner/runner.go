@@ -16,6 +16,7 @@ import (
 type Config struct {
 	XMLPath    string
 	OutputPath string
+	PDFPath    string
 	Generator  generator.Generator
 	Options    generator.Options
 }
@@ -25,10 +26,11 @@ type Result struct {
 	OutputPath string
 }
 
-// Run lê o XML informado, gera o PDF pelo generator configurado e, se
-// OutputPath estiver definido, grava o PDF no disco.
+// Run lê o XML informado e obtém o PDF de PDFPath (quando informado) ou do
+// generator configurado. Se OutputPath estiver definido, grava o PDF no disco.
+// Quando PDFPath é informado, o generator nunca é chamado e não é obrigatório.
 func Run(ctx context.Context, cfg Config) (Result, error) {
-	if cfg.Generator == nil {
+	if cfg.PDFPath == "" && cfg.Generator == nil {
 		return Result{}, errors.New("gerador não configurado")
 	}
 	if cfg.XMLPath == "" {
@@ -45,12 +47,23 @@ func Run(ctx context.Context, cfg Config) (Result, error) {
 		return Result{}, err
 	}
 
-	pdf, err := cfg.Generator.Generate(ctx, xmlData, cfg.Options)
-	if err != nil {
-		return Result{}, fmt.Errorf("falha ao gerar DANFSe: %w", err)
-	}
-	if len(pdf) == 0 {
-		return Result{}, errors.New("gerador retornou PDF vazio")
+	var pdf []byte
+	if cfg.PDFPath != "" {
+		pdf, err = os.ReadFile(cfg.PDFPath)
+		if err != nil {
+			return Result{}, fmt.Errorf("não foi possível ler o PDF: %w", err)
+		}
+		if len(pdf) == 0 {
+			return Result{}, errors.New("PDF informado vazio")
+		}
+	} else {
+		pdf, err = cfg.Generator.Generate(ctx, xmlData, cfg.Options)
+		if err != nil {
+			return Result{}, fmt.Errorf("falha ao gerar DANFSe: %w", err)
+		}
+		if len(pdf) == 0 {
+			return Result{}, errors.New("gerador retornou PDF vazio")
+		}
 	}
 
 	if cfg.OutputPath != "" {

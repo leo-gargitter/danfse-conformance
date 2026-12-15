@@ -118,6 +118,62 @@ func TestRunMissingGeneratorAndFile(t *testing.T) {
 	}
 }
 
+func TestRunFromPDFDoesNotCallGenerator(t *testing.T) {
+	xmlPath := writeXML(t, `<NFSe><infNFSe Id="NFS1"/></NFSe>`)
+	pdfPath := filepath.Join(t.TempDir(), "danfse.pdf")
+	want := []byte("%PDF-1.4 arquivo")
+	if err := os.WriteFile(pdfPath, want, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gen := &fakeGenerator{err: errors.New("gerador não deveria ser chamado")}
+
+	res, err := Run(context.Background(), Config{
+		XMLPath:   xmlPath,
+		PDFPath:   pdfPath,
+		Generator: gen,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gen.called {
+		t.Fatal("gerador não deveria ser chamado quando PDF é informado")
+	}
+	if string(res.PDF) != string(want) {
+		t.Errorf("PDF = %q, esperado %q", res.PDF, want)
+	}
+}
+
+func TestRunFromPDFWithoutGenerator(t *testing.T) {
+	xmlPath := writeXML(t, `<NFSe/>`)
+	pdfPath := filepath.Join(t.TempDir(), "danfse.pdf")
+	if err := os.WriteFile(pdfPath, []byte("%PDF-1.4"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := Run(context.Background(), Config{XMLPath: xmlPath, PDFPath: pdfPath})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(res.PDF) != "%PDF-1.4" {
+		t.Errorf("PDF = %q", res.PDF)
+	}
+}
+
+func TestRunFromPDFMissingFile(t *testing.T) {
+	xmlPath := writeXML(t, `<NFSe/>`)
+	gen := &fakeGenerator{pdf: []byte("%PDF-1.4")}
+	_, err := Run(context.Background(), Config{
+		XMLPath:   xmlPath,
+		PDFPath:   filepath.Join(t.TempDir(), "nao-existe.pdf"),
+		Generator: gen,
+	})
+	if err == nil || !strings.Contains(err.Error(), "PDF") {
+		t.Fatalf("erro inesperado: %v", err)
+	}
+	if gen.called {
+		t.Error("gerador não deveria ser chamado quando PDF é informado")
+	}
+}
+
 func TestRunHomologacaoFixture(t *testing.T) {
 	fixture := filepath.Join("..", "..", "fixtures", "homologacao.xml")
 	gen := &fakeGenerator{pdf: []byte("%PDF-1.4 homologacao")}
