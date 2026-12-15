@@ -44,3 +44,11 @@ A task `release` recusa criar a tag se `v0.1.0` já existir localmente.
 
 Para reproduzir a verificação de um PDF mutado e confirmar o exit code `1` com a regra
 `R-018` apontada, siga o exemplo de `fixtures/mutado_r018.pdf` descrito no `README.md`.
+
+## Resultado da verificação (2026-12-15)
+
+Os quatro critérios de aceite foram executados e passaram com código de saída `0`:
+`go build ./...`, `go vet ./...`, `go test -count=1 ./...` (todos os pacotes verdes) e
+`grep -q '^- \[x\] M9' NEXT.md`. A conferência adicional confirmou `version` imprimindo
+`danfse-conformidade 0.1.0`, `rules --json` listando as 18 regras (`R-001` a `R-018`) e a
+tag anotada `v0.1.0` presente no repositório.
