@@ -381,6 +381,9 @@ func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if err != nil {
 		return fail(err.Error())
 	}
+	if v == Version103 && isEspecialDocXML(doc, xmlData) {
+		return checkP15Especial(doc, root)
+	}
 	text := docNormalizedText(doc)
 	var missing []string
 	for _, block := range minimumBlockFields {
@@ -504,6 +507,9 @@ func checkP16Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	root, err := parseXMLNode(xmlData)
 	if err != nil {
 		return fail(err.Error())
+	}
+	if v == Version103 && isEspecialDocXML(doc, xmlData) {
+		return checkP16Especial(doc, root)
 	}
 	p := doc.Pages[0]
 	var problems []string
@@ -733,6 +739,12 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	if v == Version103 {
 		moneyTags = append(moneyTags, "vReceitaBrutaSN", "vIBSSN", "vCBSSN")
 		rateTags = append(rateTags, "pIBSSN", "pCBSSN")
+		if isEspecialDocXML(doc, xmlData) {
+			moneyTags = append(moneyTags,
+				"vTotOper", "vDescIncondTot", "vDescCondTot", "vCobranca", "vDesconto",
+				"vRetCP", "vRetCSLL", "vRetCSL")
+			rateTags = append(rateTags, "pCopropr")
+		}
 	}
 	seenExpected := map[string]bool{}
 	for _, tags := range [][]string{moneyTags, rateTags} {
@@ -756,6 +768,9 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	}
 
 	dateTags := []string{"dhProc", "dhEmi", "dCompet", "dtEmiDoc"}
+	if v == Version103 && isEspecialDocXML(doc, xmlData) {
+		dateTags = append(dateTags, "dVencOrig", "dVencOri")
+	}
 	allowedDates := map[string]bool{}
 	seenDates := map[string]bool{}
 	for _, tag := range dateTags {

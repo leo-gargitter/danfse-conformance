@@ -190,9 +190,8 @@ sha256sum -c checksums.txt --ignore-missing
 - **v0.1.0** — catálogo v1 completo (`R-001`..`R-018`), relatório JSON/texto, CLI
   `check`/`rules`/`version`, CI de build/vet/test e documentação, cobrindo a NT 008 v1.02.
 - Suporte dual NT 1.02 + 1.03 (`--nt 1.02|1.03`, default `1.03`) com perfis de regras
-  parametrizados, bloco Simples Nacional, fixtures das duas versões e relatório que
-  declara a NT aplicada (`docs/regras.md`); o item DANFSe Especial permanece no marco M12
-  em `NEXT.md`.
+  parametrizados, bloco Simples Nacional, DANFSe Especial/Anexo II, fixtures das duas
+  versões e relatório que declara a NT aplicada (`docs/regras.md`).
 
 ## Documentação
 

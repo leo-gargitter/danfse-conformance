@@ -21,11 +21,17 @@ func Catalog() []Rule {
 
 func CatalogFor(v Version) []Rule {
 	header := headerLabelFor(v)
+	p06Desc := fmt.Sprintf("Cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial", header)
 	p15Desc := "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares)"
 	p16Desc := "Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional)"
+	p17Desc := "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado"
+	p18Desc := "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)"
 	if v == Version103 {
-		p15Desc = "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14)"
-		p16Desc = "Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional)"
+		p06Desc = fmt.Sprintf("Cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial (no DANFSe Especial: \"DANFSe Especial v1.0\", \"Operação Não Sujeita ao ISSQN\" 8 pt e ambiente 6 pt)", header)
+		p15Desc = "Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; no DANFSe Especial: seção 3.1.1–3.1.6)"
+		p16Desc = "Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional; no DANFSe Especial: seção 3.3 e notas do item 3.4.1)"
+		p17Desc = "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado (inclui valores do Simples Nacional e do DANFSe Especial)"
+		p18Desc = "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2)"
 	}
 	return []Rule{
 		{"R-001", "2.2", report.SeverityError, "PDF tem exatamente 1 página", checkP01},
@@ -33,7 +39,7 @@ func CatalogFor(v Version) []Rule {
 		{"R-003", "2.2.2", report.SeverityError, "Margens entre o corpo impresso e a borda: 0,15–0,20 cm", checkP03},
 		{"R-004", "2.2.3", report.SeverityError, "Borda da página 1 pt; linhas divisórias 0,5 pt", checkP04},
 		{"R-005", "2.2.3", report.SeverityError, "Cabeçalho, títulos de bloco, \"Emitente da NFS-e\" e \"Valor Líquido da NFS-e + IBS/CBS\" com fundo cinza 5%", checkP05},
-		{"R-006", "2.4.3", report.SeverityError, fmt.Sprintf("Cabeçalho contém %q e \"Documento Auxiliar da NFS-e\" em negrito, 9 pt, Arial", header), checkP06For(v)},
+		{"R-006", "2.4.3", report.SeverityError, p06Desc, checkP06For(v)},
 		{"R-007", "2.4.3", report.SeverityError, "QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm", checkP07},
 		{"R-008", "2.4.3", report.SeverityError, "Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif", checkP08},
 		{"R-009", "2.4.3", report.SeverityError, "Texto do QR aponta para https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave= + chave", checkP09},
@@ -44,7 +50,7 @@ func CatalogFor(v Version) []Rule {
 		{"R-014", "2.4.3/2.4.4", report.SeverityError, "Conteúdo: 7 pt, normal, Microsoft Sans Serif", checkP14},
 		{"R-015", "2.1.x", report.SeverityError, p15Desc, checkP15For(v)},
 		{"R-016", "2.3", report.SeverityWarn, p16Desc, checkP16For(v)},
-		{"R-017", "2.1", report.SeverityError, "Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado", checkP17For(v)},
-		{"R-018", "2.4.5", report.SeverityError, "Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5)", checkP18},
+		{"R-017", "2.1", report.SeverityError, p17Desc, checkP17For(v)},
+		{"R-018", "2.4.5", report.SeverityError, p18Desc, checkP18For(v)},
 	}
 }

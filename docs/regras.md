@@ -28,7 +28,7 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Totais, Complementares) |
 | R-016 | 2.3 | aviso | Supressões permitidas respeitadas (blocos suprimidos trazem os textos de substituição; canhoto opcional) |
 | R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores) e nada é inventado |
-| R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
+| R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2) |
 
 ### NT 008 v1.03 (02/12/2026)
 
@@ -39,7 +39,7 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | R-003 | 2.2.2 | erro | Margens entre o corpo impresso e a borda: 0,15–0,20 cm |
 | R-004 | 2.2.3 | erro | Borda da página 1 pt; linhas divisórias 0,5 pt |
 | R-005 | 2.2.3 | erro | Cabeçalho, títulos de bloco, "Emitente da NFS-e", "Valor Líquido da NFS-e + IBS/CBS" e "Dados do Simples Nacional" com fundo cinza 5% |
-| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.1" e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial |
+| R-006 | 2.4.3 | erro | Cabeçalho contém "DANFSe v2.1" e "Documento Auxiliar da NFS-e" em negrito, 9 pt, Arial; no DANFSe Especial: "DANFSe Especial v1.0", "Operação Não Sujeita ao ISSQN" 8 pt e ambiente 6 pt |
 | R-007 | 2.4.3 | erro | QR Code com ≥ 1,52×1,52 cm em X=17,48 cm / Y=1,67 cm |
 | R-008 | 2.4.3 | erro | Texto complementar do QR em 3 linhas, 6 pt, Microsoft Sans Serif |
 | R-009 | 2.4.3 | erro | Texto do QR aponta para `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=` + chave |
@@ -48,10 +48,10 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
 | R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
 | R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
-| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14) |
-| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional) |
-| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional) e nada é inventado |
-| R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5) |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; no DANFSe Especial: seção 3.1.1–3.1.6) |
+| R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional; no DANFSe Especial: seção 3.3 e notas do item 3.4.1) |
+| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional e do DANFSe Especial) e nada é inventado |
+| R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2) |
 
 ### Diferenças entre 1.02 e 1.03
 
@@ -166,7 +166,9 @@ esses campos.
 ### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
 
 Os campos do bloco de identificação devem respeitar posição e tamanho mínimo
-da tabela 2.4.5.
+da tabela 2.4.5. No DANFSe Especial, a regra verifica o formulário/Anexo II
+(seção 3.2): presença e ordem dos blocos, ausência do bloco de Tributação
+Municipal (ISSQN) e do Indicador Municipal (Inscrição) dos participantes.
 
 ## Severidade e exit code
 
@@ -197,6 +199,56 @@ danfse-conformidade rules --nt 1.02 --json
   viola R-006 na 1.02).
 - `fixtures/homologacao.xml` e `fixtures/mutado_r018.pdf` — fixture geral e PDF mutado
   que viola R-018.
+
+## NT 008 v1.03 — DANFSe Especial
+
+O validador aceita o perfil `--nt 1.02|1.03` (default `1.03`) e declara a versão aplicada no
+campo `nt` do relatório. O marco M11 cobre o bloco **Dados do Simples Nacional**:
+
+- **2.1.11 Dados do Simples Nacional** (título impresso "SIMPLES NACIONAL"): campos
+  Receita Bruta no Simples Nacional, Alíquota Total do IBS no Simples Nacional, Valor
+  Apurado do IBS no Simples Nacional, Alíquota da CBS no Simples Nacional e Valor Apurado
+  da CBS no Simples Nacional. A renumeração da NT 1.03 posiciona Valor Total em 2.1.12,
+  Informações Complementares em 2.1.13 e Canhoto em 2.1.14 (R-015).
+- **2.3.3 Supressão do bloco Simples Nacional**: o bloco pode ser suprimido quando
+  `<opSimpNac> = 1` (Não Optante); nos demais casos é obrigatório (R-016).
+- **R-005/R-012/R-013** reconhecem o título e os labels do bloco Simples Nacional.
+- **R-017** confere também os valores e alíquotas do Simples Nacional quando presentes no XML
+  (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`).
+
+### DANFSe Especial (NT 1.03, seção 3 e Anexo II)
+
+O DANFSe Especial é reconhecido pelo cabeçalho "DANFSe Especial v1.0" ou pela presença
+de grupos do DANFSe Especial no XML (`imovel`/`gLocacao`/`gUnidImob`, `bensMoveis`,
+`condominios`/`gCobranca`/`gDesconto`). As regras do catálogo passam a cobrir:
+
+- **3.1 Campos (R-015/R-017)** — blocos do DANFSe Padrão aplicáveis (Identificação,
+  Fornecedor/Prestador, Adquirente/Tomador, Destinatário, Intermediário, Tributação
+  Federal exceto CBS, IBS/CBS, Simples Nacional 2.1.11 e Canhoto opcional) e os blocos
+  novos: 3.1.1 Dados da Operação / Fornecimento; 3.1.2 Imóveis Objeto da Operação;
+  3.1.3 Bens Móveis Objeto da Operação; 3.1.4 Operações de Condomínios; 3.1.5 Valor
+  Total da NFS-e; 3.1.6 Informações Complementares com Totais Aproximados dos Tributos
+  obrigatórios e `NFS-e Subst.:` quando houver `chSubstda`. Os valores monetários,
+  alíquotas e datas específicos são conferidos com o XML (R-017).
+- **3.2 Formulário / Anexo II (R-018)** — ordem dos blocos conforme a tabela 3.4.1 e o
+  Anexo II; não exibição do bloco ISSQN, do texto "TRIBUTAÇÃO MUNICIPAL (ISSQN) -
+  OPERAÇÃO NÃO SUJEITA AO ISSQN" no corpo nem de Inscrição Municipal dos participantes.
+- **3.3 Supressões e Modificações (R-016)** — textos de não identificação
+  (`TOMADOR/ADQUIRENTE DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e`,
+  `DESTINATÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e`,
+  `INTERMEDIÁRIO DA OPERAÇÃO NÃO IDENTIFICADO NA NFS-e`), destinatário igual ao
+  tomador (`indDest=0`), supressão do Simples Nacional quando `opSimpNac=1`, linha de
+  e-mail suprimível (nota 1), canhoto opcional (nota 11) e limites de 5/10 registros
+  com "(...)" (notas 5 e 6).
+- **3.4 Padrões de caracteres (R-006/R-005/R-012/R-013/R-014)** — cabeçalho com
+  "DANFSe Especial v1.0" e "Documento Auxiliar da NFS-e" em Arial negrito 9 pt,
+  "Operação Não Sujeita ao ISSQN" em Microsoft Sans Serif normal 8 pt, tipo de ambiente
+  em Microsoft Sans Serif normal 6 pt e marca "NFS-e SEM VALIDADE JURÍDICA" (tpAmb=2)
+  em Arial negrito 9 pt vermelho; títulos de bloco, labels e conteúdos seguem os padrões
+  do item 2.4 no que couber.
+
+Os itens de fixtures, testes e documentação por versão foram entregues no marco M13 em
+`NEXT.md`.
 
 ## Referências
 

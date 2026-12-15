@@ -28,10 +28,11 @@ const (
 )
 
 type textStyle struct {
-	size float64
-	bold bool
-	font string
-	red  bool
+	size   float64
+	bold   bool
+	normal bool
+	font   string
+	red    bool
 }
 
 func isBoldFont(name string) bool {
@@ -59,6 +60,9 @@ func matchesStyle(t pdf.TextRun, want textStyle) bool {
 		return false
 	}
 	if want.bold && !isBoldFont(t.Font) {
+		return false
+	}
+	if want.normal && (isBoldFont(t.Font) || isItalicFont(t.Font)) {
 		return false
 	}
 	switch want.font {
@@ -227,11 +231,17 @@ func checkPhraseStyle(p pdf.Page, phrase string, want textStyle) (bool, string) 
 
 func checkP06For(v Version) CheckFunc {
 	header := headerLabelFor(v)
-	return func(doc *pdf.Document, _ []byte) Outcome {
+	return func(doc *pdf.Document, xmlData []byte) Outcome {
 		if doc == nil || len(doc.Pages) == 0 {
 			return fail("PDF sem páginas")
 		}
 		p := doc.Pages[0]
+		if v == Version103 && isEspecialDocXML(doc, xmlData) {
+			if problems := checkEspecialHeaderRules(p, xmlData); len(problems) > 0 {
+				return fail(strings.Join(problems, "; "))
+			}
+			return pass("cabeçalho do DANFSe Especial contém \"DANFSe Especial v1.0\", \"Documento Auxiliar da NFS-e\", \"Operação Não Sujeita ao ISSQN\" e ambiente nos padrões da NT 1.03")
+		}
 		want := textStyle{size: 9, bold: true, font: "arial"}
 		var problems []string
 		for _, phrase := range []string{header, "Documento Auxiliar da NFS-e"} {
@@ -543,6 +553,9 @@ func checkP10(doc *pdf.Document, xmlData []byte) Outcome {
 	}
 	p := doc.Pages[0]
 	want := textStyle{size: 9, bold: true, red: true}
+	if isEspecialDocXML(doc, xmlData) {
+		want.font = "arial"
+	}
 	if ok, why := checkPhraseStyle(p, "NFS-e SEM VALIDADE JURÍDICA", want); !ok {
 		return fail(why)
 	}
