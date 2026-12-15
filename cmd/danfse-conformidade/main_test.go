@@ -138,6 +138,7 @@ func TestCheckRejectsInvalidFlags(t *testing.T) {
 	cases := [][]string{
 		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--stc", "9"},
 		{"check", "--xml", xmlPath, "--generator", "http://127.0.0.1:8080", "--canhoto", "talvez"},
+		{"check", "--xml", filepath.Join("..", "..", "fixtures", "nao-existe.xml"), "--generator", "http://127.0.0.1:8080", "--canhoto", "talvez"},
 	}
 	for _, args := range cases {
 		var out, errBuf bytes.Buffer
