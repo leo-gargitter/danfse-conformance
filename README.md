@@ -26,6 +26,9 @@ go build -o danfse-conformidade ./cmd/danfse-conformidade
 # lista o catálogo de regras (texto ou JSON)
 ./danfse-conformidade rules
 ./danfse-conformidade rules --json
+
+# versão do binário
+./danfse-conformidade version
 ```
 
 ### Flags de `check`
@@ -33,9 +36,20 @@ go build -o danfse-conformidade ./cmd/danfse-conformidade
 | Flag | Descrição |
 |---|---|
 | `--xml F` | caminho do XML da NFS-e (obrigatório) |
-| `--generator URL` | URL do gerador do DANFSe (obrigatório) |
+| `--generator URL\|BIN` | URL `http(s)` do gerador ou executável local (obrigatório) |
 | `--report F` | grava o relatório JSON em `F` |
 | `--json` | imprime o relatório JSON na saída padrão |
+| `--stc 0\|1\|2` | situação da NFS-e enviada ao gerador (0 válida, 1 substituída, 2 cancelada) |
+| `--canhoto true\|false` | solicita a inclusão ou não do canhoto |
+
+### Modos do gerador
+
+- **HTTP/HTTPS**: faz `POST {base}/api/danfse` com `Content-Type:
+  application/xml` e o XML no corpo; parâmetros opcionais `stc` e `canhoto` na
+  query string. A resposta deve ser o PDF (`application/pdf`).
+- **Subprocesso**: qualquer alvo que não seja URL é executado como programa
+  local; o XML é enviado pela stdin e o PDF é lido da stdout. As opções são
+  expostas nas variáveis de ambiente `DANFSE_STC` e `DANFSE_CANHOTO`.
 
 ### Relatório e exit code
 
@@ -76,7 +90,7 @@ Fixtures em `fixtures/`: `homologacao.xml` (NFS-e de homologação) e `mutado_r0
 
 ## Arquitetura
 
-- `cmd/danfse-conformidade` — CLI (`check`, `rules`).
+- `cmd/danfse-conformidade` — CLI (`check`, `rules`, `version`).
 - `internal/generator` — cliente HTTP `POST /api/danfse` (content-type `application/xml`,
   query `stc` e `canhoto`) e modo subprocesso.
 - `internal/pdf` — leitura do PDF: páginas, MediaBox, runs de texto (texto, fonte, tamanho,
@@ -101,8 +115,10 @@ Ou via Taskfile (`task build`, `task vet`, `task test`, `task lint`). O CI em
 ## Release
 
 A versão `v0.1.0` corresponde a todos os marcos da NT 1.02 concluídos. O workflow
-`.github/workflows/release.yml` gera binários `linux/amd64`, `linux/arm64`, `darwin/amd64`,
-`darwin/arm64` e `windows/amd64` quando uma tag `v*` é publicada:
+`.github/workflows/release.yml` compila binários estáticos (`CGO_ENABLED=0`) para
+`linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64` e
+`windows/arm64`, gera `checksums.txt` (SHA-256) e publica os artefatos na GitHub Release
+quando uma tag `v*` é publicada:
 
 ```bash
 git tag -a v0.1.0 -m "release v0.1.0"
