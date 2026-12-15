@@ -74,3 +74,8 @@ exposto pela CLI. Os links locais dos documentos do M9 resolvem.
 A entrega foi revalidada no branch de trabalho antes do merge: os mesmos quatro comandos
 (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e o `grep` em `NEXT.md`)
 passaram novamente com código de saída `0`.
+
+Revalidação final no branch `devloop/t20261215T061839-f7fcfc43` (2026-12-15): os quatro
+critérios de aceite (`go build ./...`, `go vet ./...`, `go test -count=1 ./...` e
+`grep -q '^- \[x\] M9' NEXT.md`) e a conferência adicional (`gofmt -l .`, `version` e
+`rules --json`) passaram com código de saída `0`.
