@@ -14,6 +14,12 @@ go run ./cmd/danfse-conformidade rules --json
 grep -q '^- \[x\] M9' NEXT.md
 ```
 
+Saídas esperadas:
+
+- `go run ./cmd/danfse-conformidade version` imprime `danfse-conformidade 0.1.0`.
+- `go run ./cmd/danfse-conformidade rules --json` lista as 18 regras (`R-001` a `R-018`)
+  com `schema_version` `1`.
+
 O catálogo completo de regras está em [`regras.md`](regras.md) e as notas da
 publicação em [`release-v0.1.0.md`](release-v0.1.0.md).
 
