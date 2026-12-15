@@ -193,8 +193,9 @@ func containsAnyNormalized(text string, alts []string) bool {
 }
 
 type fieldRequirement struct {
-	name string
-	alts []string
+	name    string
+	alts    []string
+	xmlTags []string
 }
 
 type blockRequirement struct {
@@ -210,26 +211,34 @@ var minimumBlockFields = []blockRequirement{
 		name:  "Identificação",
 		title: "IDENTIFICACAO",
 		fields: []fieldRequirement{
-			{"Chave de acesso", []string{"CHAVE DE ACESSO"}},
-			{"Número", []string{"NFS-E", "NUMERO"}},
-			{"Competência", []string{"COMPETENCIA"}},
-			{"Data", []string{"DATA"}},
+			{"Chave de acesso", []string{"CHAVE DE ACESSO"}, nil},
+			{"Número", []string{"NFS-E", "NUMERO"}, nil},
+			{"Competência", []string{"COMPETENCIA"}, nil},
+			{"Data", []string{"DATA"}, nil},
 		},
 	},
 	{
 		name:  "Prestador",
 		title: "PRESTADOR",
 		fields: []fieldRequirement{
-			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
-			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}, nil},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}, nil},
+			{"Regime de Apuração Tributária pelo SN para IBS/CBS", []string{
+				"REG. APUR. TRIBUTARIA PELO SN PARA IBS/CBS",
+				"REGIME DE APURACAO TRIBUTARIA PELO SN PARA IBS/CBS",
+				"REGIME DE APURACAO TRIBUTARIA PELO SN PARA IBS E CBS",
+				"REGIME DE APURACAO PELO SIMPLES NACIONAL PARA IBS/CBS",
+				"REGIME DE APURACAO TRIBUTARIA PELO SIMPLES NACIONAL PARA IBS/CBS",
+				"REGIME DE APURACAO IBS/CBS NO SIMPLES NACIONAL",
+			}, []string{"regApIBSCBSSN"}},
 		},
 	},
 	{
 		name:  "Tomador",
 		title: "TOMADOR",
 		fields: []fieldRequirement{
-			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
-			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}, nil},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}, nil},
 		},
 	},
 	{
@@ -237,8 +246,8 @@ var minimumBlockFields = []blockRequirement{
 		title:       "DESTINATARIO",
 		optionalTag: "dest",
 		fields: []fieldRequirement{
-			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
-			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}, nil},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}, nil},
 		},
 	},
 	{
@@ -246,43 +255,49 @@ var minimumBlockFields = []blockRequirement{
 		title:       "INTERMEDIARIO",
 		optionalTag: "interm",
 		fields: []fieldRequirement{
-			{"CNPJ/CPF", []string{"CNPJ", "CPF"}},
-			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}},
+			{"CNPJ/CPF", []string{"CNPJ", "CPF"}, nil},
+			{"Nome/Razão social", []string{"NOME", "RAZAO SOCIAL"}, nil},
 		},
 	},
 	{
 		name:  "Serviço",
 		title: "SERVICO",
 		fields: []fieldRequirement{
-			{"Descrição", []string{"DESCRICAO", "XDESCSERV"}},
-			{"Código de tributação nacional", []string{"CODIGO DE TRIBUTACAO NACIONAL", "C TRIB NAC", "TRIBUTACAO NACIONAL"}},
-			{"NBS", []string{"NBS"}},
+			{"Descrição", []string{"DESCRICAO", "XDESCSERV"}, nil},
+			{"Código de tributação nacional", []string{"CODIGO DE TRIBUTACAO NACIONAL", "C TRIB NAC", "TRIBUTACAO NACIONAL"}, nil},
+			{"NBS", []string{"NBS"}, nil},
+			{"Descrição do Código da Atividade do Simples Nacional", []string{
+				"CODIGO DA ATIVIDADE DO SIMPLES NACIONAL",
+				"DESCRICAO DO CODIGO DA ATIVIDADE DO SIMPLES NACIONAL",
+				"DESCRICAO DA ATIVIDADE DO SIMPLES NACIONAL",
+				"ATIVIDADE DO SIMPLES NACIONAL",
+			}, []string{"cAtvSN"}},
 		},
 	},
 	{
 		name:  "ISSQN",
 		title: "ISSQN",
 		fields: []fieldRequirement{
-			{"Base de cálculo", []string{"BASE DE CALCULO"}},
-			{"Alíquota", []string{"ALIQUOTA"}},
-			{"Valor do ISSQN", []string{"VALOR DO ISSQN", "VALOR ISSQN"}},
+			{"Base de cálculo", []string{"BASE DE CALCULO"}, nil},
+			{"Alíquota", []string{"ALIQUOTA"}, nil},
+			{"Valor do ISSQN", []string{"VALOR DO ISSQN", "VALOR ISSQN"}, nil},
 		},
 	},
 	{
 		name:  "Federal",
 		title: "TRIBUTOS FEDERAIS",
 		fields: []fieldRequirement{
-			{"PIS", []string{"PIS"}},
-			{"COFINS", []string{"COFINS"}},
-			{"IRRF", []string{"IRRF"}},
+			{"PIS", []string{"PIS"}, nil},
+			{"COFINS", []string{"COFINS"}, nil},
+			{"IRRF", []string{"IRRF"}, nil},
 		},
 	},
 	{
 		name:  "IBS/CBS",
 		title: "IBS/CBS",
 		fields: []fieldRequirement{
-			{"IBS", []string{"IBS"}},
-			{"CBS", []string{"CBS"}},
+			{"IBS", []string{"IBS"}, nil},
+			{"CBS", []string{"CBS"}, nil},
 		},
 	},
 	{
@@ -290,15 +305,15 @@ var minimumBlockFields = []blockRequirement{
 		title:     "TOTAIS",
 		altTitles: []string{"VALOR TOTAL DA NFS-E", "DADOS DO VALOR TOTAL DA NFS-E"},
 		fields: []fieldRequirement{
-			{"Valor do serviço", []string{"VALOR DO SERVICO", "VALOR BRUTO", "VALOR TOTAL"}},
-			{"Valor líquido", []string{"VALOR LIQUIDO"}},
+			{"Valor do serviço", []string{"VALOR DO SERVICO", "VALOR BRUTO", "VALOR TOTAL"}, nil},
+			{"Valor líquido", []string{"VALOR LIQUIDO"}, nil},
 		},
 	},
 	{
 		name:  "Complementares",
 		title: "COMPLEMENTARES",
 		fields: []fieldRequirement{
-			{"Informações complementares", []string{"INFORMACOES COMPLEMENTARES", "COMPLEMENTARES"}},
+			{"Informações complementares", []string{"INFORMACOES COMPLEMENTARES", "COMPLEMENTARES"}, nil},
 		},
 	},
 }
@@ -307,11 +322,11 @@ var simplesNacionalBlock = blockRequirement{
 	name:  "Dados do Simples Nacional",
 	title: "SIMPLES NACIONAL",
 	fields: []fieldRequirement{
-		{"Receita Bruta no Simples Nacional", []string{"RECEITA BRUTA NO SIMPLES NACIONAL", "RECEITA BRUTA"}},
-		{"Alíquota Total do IBS no Simples Nacional", []string{"ALIQ. TOTAL DO IBS NO SIMPLES NACIONAL", "ALIQ. TOTAL DO IBS", "ALIQUOTA TOTAL DO IBS"}},
-		{"Valor Apurado do IBS no Simples Nacional", []string{"VALOR APURADO DO IBS NO SIMPLES NACIONAL", "VALOR APURADO DO IBS"}},
-		{"Alíquota da CBS no Simples Nacional", []string{"ALIQ. DA CBS NO SIMPLES NACIONAL", "ALIQ. DA CBS", "ALIQUOTA DA CBS"}},
-		{"Valor Apurado da CBS no Simples Nacional", []string{"VALOR APURADO DA CBS NO SIMPLES NACIONAL", "VALOR APURADO DA CBS"}},
+		{"Receita Bruta no Simples Nacional", []string{"RECEITA BRUTA NO SIMPLES NACIONAL", "RECEITA BRUTA"}, nil},
+		{"Alíquota Total do IBS no Simples Nacional", []string{"ALIQ. TOTAL DO IBS NO SIMPLES NACIONAL", "ALIQ. TOTAL DO IBS", "ALIQUOTA TOTAL DO IBS"}, nil},
+		{"Valor Apurado do IBS no Simples Nacional", []string{"VALOR APURADO DO IBS NO SIMPLES NACIONAL", "VALOR APURADO DO IBS"}, nil},
+		{"Alíquota da CBS no Simples Nacional", []string{"ALIQ. DA CBS NO SIMPLES NACIONAL", "ALIQ. DA CBS", "ALIQUOTA DA CBS"}, nil},
+		{"Valor Apurado da CBS no Simples Nacional", []string{"VALOR APURADO DA CBS NO SIMPLES NACIONAL", "VALOR APURADO DA CBS"}, nil},
 	},
 }
 
@@ -324,6 +339,15 @@ func firstXMLValue(root *xmlNode, tag string) string {
 		return ""
 	}
 	return strings.TrimSpace(vals[0])
+}
+
+func rootHasValueAnyTag(root *xmlNode, tags ...string) bool {
+	for _, tag := range tags {
+		if firstXMLValue(root, tag) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func blockTitlePresent(doc *pdf.Document, names ...string) bool {
@@ -409,6 +433,11 @@ func checkP15Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 			continue
 		}
 		for _, field := range block.fields {
+			if len(field.xmlTags) > 0 {
+				if v != Version103 || !rootHasValueAnyTag(root, field.xmlTags...) {
+					continue
+				}
+			}
 			if !containsAnyNormalized(text, field.alts) {
 				missing = append(missing, fmt.Sprintf("%s: %s ausente", block.name, field.name))
 			}
@@ -657,6 +686,98 @@ func hasFormattedValue(text string, raw string) bool {
 	return false
 }
 
+func containsAnyDescription(raw string, alts []string) bool {
+	key := textKey(raw)
+	for _, alt := range alts {
+		k := textKey(alt)
+		if k != "" && strings.Contains(key, k) {
+			return true
+		}
+	}
+	return false
+}
+
+func normalizeAtvSNCode(s string) string {
+	s = strings.TrimSpace(s)
+	if len(s) == 1 {
+		return "0" + s
+	}
+	return s
+}
+
+func regApIBSCBSSNDescriptions(value string) []string {
+	switch strings.TrimSpace(value) {
+	case "1":
+		return []string{
+			"IBS e CBS apurados pelo SN",
+			"IBS e CBS apurados pelo Simples Nacional",
+		}
+	case "2":
+		return []string{
+			"CBS apurada pelo SN e IBS apurado pelo regime regular",
+			"CBS apurada pelo Simples Nacional e IBS apurado pelo regime regular",
+		}
+	case "3":
+		return []string{
+			"IBS e CBS apurados pelo regime regular",
+		}
+	}
+	return nil
+}
+
+func cAtvSNDescriptions(value string) []string {
+	switch normalizeAtvSNCode(value) {
+	case "07":
+		return []string{
+			"Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência do ISS, tributados exclusivamente pelo Anexo III",
+			"Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência do ISS",
+			"Serviços com incidência do ISS tributados exclusivamente pelo Anexo III",
+		}
+	case "08":
+		return []string{
+			"Prestação de serviços contábeis autorizados a pagar o ISS em valor fixo em guia do Município - Anexo III",
+			"Serviços contábeis autorizados a pagar o ISS em valor fixo",
+		}
+	case "09":
+		return []string{
+			"Prestação de serviços - Sujeitos ao Fator R - Anexo III ou V",
+			"Sujeitos ao Fator R",
+			"Fator R",
+		}
+	case "10":
+		return []string{
+			"Prestação de serviços de transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros relacionados no subitem 16.01 da lista anexa à LC 116/2003 - Anexo III",
+			"transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros",
+		}
+	case "11":
+		return []string{
+			"Locação de bens móveis e operações com serviços, bens imateriais e direitos, inclusive com bens imóveis, sem incidência de ISS - Anexo III",
+			"Locação de bens móveis e operações com serviços, bens imateriais e direitos",
+		}
+	case "12":
+		return []string{
+			"Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003 - Anexo III",
+			"construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003 - Anexo III",
+		}
+	case "13":
+		return []string{
+			"Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003 - Anexo IV",
+			"construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003 - Anexo IV",
+		}
+	case "14":
+		return []string{
+			"Prestação de serviços - Anexo IV",
+			"Prestação de serviços Anexo IV",
+		}
+	case "90", "99":
+		return []string{
+			"Operações não tributadas",
+			"Operações não tributáveis",
+		}
+	}
+	return nil
+}
+
 var (
 	reDateBR    = regexp.MustCompile(`\b\d{2}/\d{2}/\d{4}\b`)
 	reCNPJ      = regexp.MustCompile(`(?i)\b[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}/[0-9A-Z]{4}-[0-9A-Z]{2}\b`)
@@ -763,6 +884,34 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 					}
 					problems = append(problems, fmt.Sprintf("%s do XML (%s) não encontrado no PDF", tag, label))
 				}
+			}
+		}
+	}
+
+	if v == Version103 {
+		for _, value := range leaves["regApIBSCBSSN"] {
+			alts := regApIBSCBSSNDescriptions(value)
+			if len(alts) > 0 {
+				if !containsAnyDescription(raw, alts) {
+					problems = append(problems, fmt.Sprintf("regApIBSCBSSN do XML (%s) não encontrado no PDF (esperado: %s)", value, alts[0]))
+				}
+				continue
+			}
+			if !strings.Contains(normalizeAlnum(strings.ToUpper(raw)), normalizeAlnum(strings.ToUpper(value))) {
+				problems = append(problems, fmt.Sprintf("regApIBSCBSSN do XML (%s) não encontrado no PDF", value))
+			}
+		}
+		for _, value := range leaves["cAtvSN"] {
+			alts := cAtvSNDescriptions(value)
+			if len(alts) > 0 {
+				if !containsAnyDescription(raw, alts) {
+					problems = append(problems, fmt.Sprintf("cAtvSN do XML (%s) não encontrado no PDF (esperado: %s)", value, alts[0]))
+				}
+				continue
+			}
+			code := normalizeAtvSNCode(value)
+			if !strings.Contains(normalizeAlnum(strings.ToUpper(raw)), code) {
+				problems = append(problems, fmt.Sprintf("cAtvSN do XML (%s) não encontrado no PDF", value))
 			}
 		}
 	}

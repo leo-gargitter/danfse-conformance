@@ -48,9 +48,9 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | R-012 | 2.4 | erro | Títulos de bloco: 7 pt, negrito, Arial, caixa alta |
 | R-013 | 2.4.2 | erro | Labels de campo: 6 pt, negrito (7 pt caixa alta nos campos do bloco 2.1.2) |
 | R-014 | 2.4.3/2.4.4 | erro | Conteúdo: 7 pt, normal, Microsoft Sans Serif |
-| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; no DANFSe Especial: seção 3.1.1–3.1.6) |
+| R-015 | 2.1.x | erro | Campos mínimos por bloco presentes (Identificação, Prestador, Tomador, Destinatário, Intermediário, Serviço, ISSQN, Federal, IBS/CBS, Simples Nacional 2.1.11, Totais 2.1.12, Complementares 2.1.13, Canhoto 2.1.14; 2.1.3 regApIBSCBSSN e 2.1.7 cAtvSN suprimíveis se ausentes no XML; no DANFSe Especial: seção 3.1.1–3.1.6) |
 | R-016 | 2.3 | aviso | Supressões permitidas respeitadas (2.3.3: bloco Simples Nacional suprimível quando opSimpNac=1; blocos suprimidos trazem os textos de substituição; canhoto opcional; no DANFSe Especial: seção 3.3 e notas do item 3.4.1) |
-| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional e do DANFSe Especial) e nada é inventado |
+| R-017 | 2.1 | erro | Valores impressos conferem com o XML (CNPJ/CPF, número, datas, valores, inclusive valores e alíquotas do Simples Nacional, descrições de regApIBSCBSSN e cAtvSN e DANFSe Especial) e nada é inventado |
 | R-018 | 2.4.5 | erro | Posição/tamanho mínimo dos campos do bloco de identificação (tabela 2.4.5; no DANFSe Especial: formulário/Anexo II, seção 3.2) |
 
 ### Diferenças entre 1.02 e 1.03
@@ -61,7 +61,7 @@ campo `nt` do relatório JSON e na linha `NT aplicada: ...` do relatório em tex
 | Bloco 2.1.11 | não existe | "Dados do Simples Nacional" (Receita Bruta, alíquotas e valores apurados de IBS e CBS) |
 | Renumeração | Valor Total, Informações Complementares e Canhoto sem deslocamento | Valor Total 2.1.12, Informações Complementares 2.1.13, Canhoto 2.1.14 |
 | Supressão (R-016, NT 2.3) | 2.3.1/2.3.2 | 2.3.2 cita `<indDest> = 0` e 2.3.3 permite suprimir o bloco Simples Nacional quando `<opSimpNac> = 1` |
-| Valores conferidos (R-017) | valores gerais | inclui `vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN` |
+| Valores conferidos (R-017) | valores gerais | inclui `vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN` e as descrições de `regApIBSCBSSN` e `cAtvSN` (2.1.3/2.1.7) |
 | Seção 3 — DANFSe Especial | não existe | campos 3.1, formulário 3.2, supressões 3.3 e fontes 3.4, com Anexo II |
 
 ## Detalhamento
@@ -144,8 +144,13 @@ Nacional (Receita Bruta, Alíquota Total do IBS, Valor Apurado do IBS,
 Alíquota da CBS e Valor Apurado da CBS) também é exigido, salvo quando
 `<opSimpNac> = 1` (Não Optante), hipótese em que pode ser suprimido; a
 renumeração da 1.03 posiciona Valor Total em 2.1.12, Informações
-Complementares em 2.1.13 e Canhoto em 2.1.14. Na NT 1.02 não há bloco do
-Simples Nacional nem renumeração.
+Complementares em 2.1.13 e Canhoto em 2.1.14. Na NT 1.03, o bloco Prestador
+(2.1.3) exige o regime de apuração IBS/CBS no Simples (tag `regApIBSCBSSN`,
+label "REG. APUR. TRIBUTÁRIA PELO SN PARA IBS/CBS") e o bloco Serviço (2.1.7)
+exige a descrição do código da atividade do Simples (tag `cAtvSN`, label
+"CÓDIGO DA ATIVIDADE DO SIMPLES NACIONAL"), ambos suprimíveis quando ausentes
+no XML. Na NT 1.02 não há bloco do Simples Nacional, nem renumeração, nem
+esses campos.
 
 ### R-016 — Supressões permitidas (NT 2.3)
 
@@ -160,8 +165,9 @@ Violações são reportadas como aviso.
 Os valores impressos (CNPJ/CPF, número, datas e valores) devem conferir com o
 XML da NFS-e, sem dados inventados. Na NT 1.03, também são conferidos os
 valores e alíquotas do Simples Nacional (`vReceitaBrutaSN`, `pIBSSN`,
-`vIBSSN`, `pCBSSN`, `vCBSSN`) quando presentes no XML; o perfil 1.02 ignora
-esses campos.
+`vIBSSN`, `pCBSSN`, `vCBSSN`) e as descrições correspondentes às tags
+`regApIBSCBSSN` (2.1.3) e `cAtvSN` (2.1.7) quando presentes no XML; o perfil
+1.02 ignora esses campos.
 
 ### R-018 — Posição e tamanho do bloco de identificação (NT 2.4.5)
 
@@ -214,7 +220,13 @@ campo `nt` do relatório. O marco M11 cobre o bloco **Dados do Simples Nacional*
   `<opSimpNac> = 1` (Não Optante); nos demais casos é obrigatório (R-016).
 - **R-005/R-012/R-013** reconhecem o título e os labels do bloco Simples Nacional.
 - **R-017** confere também os valores e alíquotas do Simples Nacional quando presentes no XML
-  (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`).
+  (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`), além das descrições de
+  `regApIBSCBSSN` (2.1.3) e `cAtvSN` (2.1.7).
+- **M15 — dados do prestador/serviço (2.1.3/2.1.7)**: o bloco Prestador deve exibir o
+  regime de apuração IBS/CBS no Simples (label "REG. APUR. TRIBUTÁRIA PELO SN PARA
+  IBS/CBS", tag `regApIBSCBSSN`) e o bloco Serviço a descrição do código da atividade do
+  Simples (label "CÓDIGO DA ATIVIDADE DO SIMPLES NACIONAL", tag `cAtvSN`), ambos
+  suprimíveis quando ausentes no XML (R-015) e conferidos contra o XML (R-017).
 
 ### DANFSe Especial (NT 1.03, seção 3 e Anexo II)
 
