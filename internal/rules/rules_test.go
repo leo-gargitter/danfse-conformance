@@ -214,12 +214,13 @@ func TestR005GrayBackgrounds(t *testing.T) {
 	assertStatus(t, r.Evaluate(noTitleBG, nil), report.StatusFail)
 }
 
-func TestCatalogHasChecksForM4M5M6AndM7(t *testing.T) {
+func TestCatalogHasChecksForM4ThroughM8(t *testing.T) {
 	for _, id := range []string{
 		"R-001", "R-002", "R-003", "R-004", "R-005",
 		"R-006", "R-007", "R-008", "R-009", "R-010", "R-011",
 		"R-012", "R-013", "R-014",
 		"R-015", "R-016", "R-017",
+		"R-018",
 	} {
 		r := ruleByID(t, id)
 		if r.Check == nil {
@@ -227,7 +228,7 @@ func TestCatalogHasChecksForM4M5M6AndM7(t *testing.T) {
 		}
 	}
 	for _, r := range Catalog() {
-		if r.ID >= "R-018" && r.Check != nil {
+		if r.ID > "R-018" && r.Check != nil {
 			t.Errorf("%s deveria ficar para marco posterior", r.ID)
 		}
 	}
