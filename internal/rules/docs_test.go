@@ -132,6 +132,14 @@ func TestReleaseNotesV010(t *testing.T) {
 		"Checklist de verificação",
 		"go test -count=1 ./...",
 		"M10–M13",
+		"## Checklist de verificação",
+		"go build ./...",
+		"go vet ./...",
+		"go test -count=1 ./...",
+		"danfse-conformidade version",
+		"rules --json",
+		"18 regras",
+		"## v0.1.0",
 	} {
 		if !strings.Contains(content, want) {
 			t.Errorf("docs/release-v0.1.0.md sem %q", want)

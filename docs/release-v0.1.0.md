@@ -32,12 +32,16 @@ tar -xzf danfse-conformidade_0.1.0_linux_amd64.tar.gz
 
 ## Checklist de verificação
 
-- [ ] `go build ./...`, `go vet ./...`, `go test -count=1 ./...` e `task lint` verdes.
-- [ ] `NEXT.md` com M9 marcado como concluído.
-- [ ] Tag anotada `v0.1.0` criada com `task release` e enviada ao remoto.
-- [ ] Workflow `release.yml` publicou os seis pacotes (`.tar.gz`/`.zip`) e `checksums.txt`.
-- [ ] `sha256sum -c checksums.txt --ignore-missing` confere os artefatos baixados.
-- [ ] `./danfse-conformidade version` imprime `0.1.0`.
+Antes de publicar a tag `v0.1.0`, confirme que:
+
+- [ ] `NEXT.md` marca `M9` como concluído.
+- [ ] `go build ./...`, `go vet ./...` e `go test -count=1 ./...` passam.
+- [ ] `go run ./cmd/danfse-conformidade version` imprime `danfse-conformidade 0.1.0`.
+- [ ] `go run ./cmd/danfse-conformidade rules --json` lista as 18 regras (`R-001` a `R-018`).
+- [ ] `docs/regras.md` cobre todas as regras do catálogo e referencia a NT 008 v1.02.
+- [ ] `CHANGELOG.md` contém a seção `## v0.1.0`.
+- [ ] O workflow `.github/workflows/release.yml` gera os seis arquivos por plataforma e
+  `checksums.txt` para a tag `v0.1.0`.
 
 ## Limitações conhecidas
 
