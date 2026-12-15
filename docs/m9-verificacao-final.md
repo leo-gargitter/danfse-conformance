@@ -40,5 +40,7 @@ task release
 git push origin v0.1.0
 ```
 
+A task `release` recusa criar a tag se `v0.1.0` já existir localmente.
+
 Para reproduzir a verificação de um PDF mutado e confirmar o exit code `1` com a regra
 `R-018` apontada, siga o exemplo de `fixtures/mutado_r018.pdf` descrito no `README.md`.
