@@ -41,3 +41,7 @@ dual às NT 1.02 e 1.03 permanece nos marcos seguintes (M10–M13).
 
 Verificação final em 15/12/2026: `gofmt`, build, vet, testes e a marcação de `M9`
 em `NEXT.md` conferidos, sem alterações pendentes.
+
+A revalidação independente do marco verificou ainda `go vet ./...`,
+`gofmt -l .` vazio e a presença da versão `v0.1.0` em `CHANGELOG.md`,
+`README.md` e `docs/release-v0.1.0.md`.
