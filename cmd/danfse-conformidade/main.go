@@ -89,6 +89,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	xmlPath := fs.String("xml", "", "caminho do XML da NFS-e")
 	generatorTarget := fs.String("generator", "", "URL do gerador do DANFSe (http/https) ou caminho de executável local")
+	pdfPath := fs.String("pdf", "", "caminho de um PDF DANFSe já gerado (dispensa --generator)")
 	reportPath := fs.String("report", "", "caminho do relatório JSON de saída")
 	asJSON := fs.Bool("json", false, "imprime o relatório em JSON na saída padrão")
 	stc := fs.String("stc", "", "situação da NFS-e: 0 válida, 1 substituída ou 2 cancelada")
@@ -106,9 +107,24 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "erro: --xml é obrigatório")
 		return 2
 	}
-	if *generatorTarget == "" {
-		fmt.Fprintln(stderr, "erro: --generator é obrigatório")
+	if *generatorTarget == "" && *pdfPath == "" {
+		fmt.Fprintln(stderr, "erro: informe a origem do PDF: --generator URL (gera o DANFSe) ou --pdf arquivo (valida um PDF já gerado)")
 		return 2
+	}
+	if *generatorTarget != "" && *pdfPath != "" {
+		fmt.Fprintln(stderr, "erro: --generator e --pdf são mutuamente exclusivos (origem do PDF ambígua)")
+		return 2
+	}
+	if *pdfPath != "" {
+		f, err := os.Open(*pdfPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: PDF inacessível: %v\n", err)
+			return 2
+		}
+		if err := f.Close(); err != nil {
+			fmt.Fprintf(stderr, "erro: PDF inacessível: %v\n", err)
+			return 2
+		}
 	}
 	if *stc != "" && *stc != "0" && *stc != "1" && *stc != "2" {
 		fmt.Fprintf(stderr, "erro: --stc inválido: %q (use 0, 1 ou 2)\n", *stc)
@@ -128,14 +144,18 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "erro: XML inacessível: %v\n", err)
 		return 2
 	}
-	gen, err := generator.New(*generatorTarget)
-	if err != nil {
-		fmt.Fprintf(stderr, "erro: gerador inválido: %v\n", err)
-		return 2
+	var gen generator.Generator
+	if *pdfPath == "" {
+		gen, err = generator.New(*generatorTarget)
+		if err != nil {
+			fmt.Fprintf(stderr, "erro: gerador inválido: %v\n", err)
+			return 2
+		}
 	}
 
 	res, err := runner.Run(context.Background(), runner.Config{
 		XMLPath:   *xmlPath,
+		PDFPath:   *pdfPath,
 		Generator: gen,
 		Options:   opts,
 	})
@@ -144,7 +164,11 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	rep := report.New(*xmlPath, *generatorTarget)
+	source := *generatorTarget
+	if *pdfPath != "" {
+		source = "arquivo: " + *pdfPath
+	}
+	rep := report.New(*xmlPath, source)
 	rep.NT = string(ntVersion)
 	doc, parseErr := pdf.Parse(res.PDF)
 	for _, r := range rules.CatalogFor(ntVersion) {
