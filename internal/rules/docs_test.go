@@ -145,6 +145,9 @@ func TestReleaseNotesV010(t *testing.T) {
 			t.Errorf("docs/release-v0.1.0.md sem %q", want)
 		}
 	}
+	if strings.Contains(content, "- [ ]") {
+		t.Error("docs/release-v0.1.0.md tem itens pendentes no checklist de verificação")
+	}
 }
 
 func mustReadFile(t *testing.T, path string) string {
