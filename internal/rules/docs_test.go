@@ -65,3 +65,27 @@ func TestDocsReleaseV010(t *testing.T) {
 		t.Error("NEXT.md não marca M9 como concluído")
 	}
 }
+
+func TestReleaseWorkflowV010(t *testing.T) {
+	data, err := os.ReadFile("../../.github/workflows/release.yml")
+	if err != nil {
+		t.Fatalf("lendo release.yml: %v", err)
+	}
+	content := string(data)
+	for _, want := range []string{
+		"tags:",
+		"v*",
+		"CGO_ENABLED=0",
+		"linux",
+		"darwin",
+		"windows",
+		"amd64",
+		"arm64",
+		"checksums.txt",
+		"gh release create",
+	} {
+		if !strings.Contains(content, want) {
+			t.Errorf("release.yml sem %q", want)
+		}
+	}
+}
