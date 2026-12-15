@@ -181,12 +181,16 @@ func buildTextClusters(p pdf.Page) []textCluster {
 	return clusters
 }
 
+func normalizeHeaderText(s string) string {
+	return strings.Join(strings.Fields(normalizeText(s)), " ")
+}
+
 func checkPhraseStyle(p pdf.Page, phrase string, want textStyle) (bool, string) {
-	normPhrase := normalizeText(phrase)
+	normPhrase := normalizeHeaderText(phrase)
 	foundText := false
 	firstWrong := ""
 	check := func(runs []pdf.TextRun, norm string) bool {
-		if !strings.Contains(norm, normPhrase) {
+		if !strings.Contains(normalizeHeaderText(norm), normPhrase) {
 			return false
 		}
 		foundText = true
