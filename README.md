@@ -58,7 +58,7 @@ CGO_ENABLED=0 go build -o danfse-conformidade ./cmd/danfse-conformidade
 ./danfse-conformidade rules
 ./danfse-conformidade rules --json
 
-# versão do binário
+# versão do binário (também aceita --version ou -version)
 ./danfse-conformidade version
 ```
 
