@@ -199,5 +199,6 @@ sha256sum -c checksums.txt --ignore-missing
 - [`docs/m9-verificacao-final.md`](docs/m9-verificacao-final.md) — verificação final do marco M9.
 - [`docs/done-1.02.md`](docs/done-1.02.md) — relatório completo do marco DONE-1.02.
 - [`docs/done-1.02-relatorio.md`](docs/done-1.02-relatorio.md) — relatório completo do fechamento da NT 008 v1.02 (DONE-1.02).
+- [`docs/done-1-02.md`](docs/done-1-02.md) — relatório de encerramento do marco DONE-1.02.
 - [`docs/nt-008-se-cgnfse-danfse-v1-02.pdf`](docs/nt-008-se-cgnfse-danfse-v1-02.pdf) — Nota Técnica Nº 008 v1.02, base da v0.1.0.
 - [`docs/nt-008-se-cgnfse-danfse-v1-03.pdf`](docs/nt-008-se-cgnfse-danfse-v1-03.pdf) — Nota Técnica Nº 008 v1.03, alvo dos marcos M10–M13.
