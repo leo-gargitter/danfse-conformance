@@ -12,6 +12,7 @@ func TestM9DocsLinksResolve(t *testing.T) {
 	root := filepath.Join("..", "..")
 	files := []string{
 		"README.md",
+		"docs/regras.md",
 		"docs/m9-entrega.md",
 		"docs/m9-verificacao-final.md",
 		"docs/release-v0.1.0.md",
