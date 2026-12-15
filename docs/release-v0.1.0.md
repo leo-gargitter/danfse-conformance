@@ -13,6 +13,33 @@ catálogo completo de regras (`R-001` a `R-018`).
   `--report` e `--json`.
 - Documentação de uso no `README.md` e catálogo detalhado em `docs/regras.md`.
 
+### Artefatos publicados
+
+| Plataforma | Arquitetura | Arquivo |
+|---|---|---|
+| Linux | amd64 | `danfse-conformidade_0.1.0_linux_amd64.tar.gz` |
+| Linux | arm64 | `danfse-conformidade_0.1.0_linux_arm64.tar.gz` |
+| macOS | amd64 | `danfse-conformidade_0.1.0_darwin_amd64.tar.gz` |
+| macOS | arm64 | `danfse-conformidade_0.1.0_darwin_arm64.tar.gz` |
+| Windows | amd64 | `danfse-conformidade_0.1.0_windows_amd64.zip` |
+| Windows | arm64 | `danfse-conformidade_0.1.0_windows_arm64.zip` |
+
+Cada arquivo contém o binário `danfse-conformidade` (`.exe` no Windows) e tem o
+SHA-256 registrado em `checksums.txt`.
+
+### Build local equivalente
+
+Para reproduzir o binário estático antes de publicar a tag:
+
+```bash
+CGO_ENABLED=0 go build -trimpath \
+  -ldflags "-s -w -X main.Version=0.1.0" \
+  -o danfse-conformidade ./cmd/danfse-conformidade
+./danfse-conformidade version
+```
+
+A saída deve ser `danfse-conformidade 0.1.0`.
+
 ## Publicação e verificação
 
 A release é publicada ao enviar uma tag `v0.1.0` para o repositório:
