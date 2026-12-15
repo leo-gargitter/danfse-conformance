@@ -102,6 +102,59 @@ func TestCheckWritesReport(t *testing.T) {
 	}
 }
 
+func TestCheckMutadoSubprocessGenerator(t *testing.T) {
+	pdfPath, err := filepath.Abs(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	generatorPath := filepath.Join(dir, "gerador-mutado.sh")
+	script := "#!/bin/sh\ncat \"" + pdfPath + "\"\n"
+	if err := os.WriteFile(generatorPath, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	xmlPath := filepath.Join("..", "..", "fixtures", "homologacao.xml")
+	reportPath := filepath.Join(dir, "mutado.json")
+	var out, errBuf bytes.Buffer
+	code := run([]string{
+		"check", "--xml", xmlPath, "--generator", generatorPath, "--report", reportPath,
+	}, &out, &errBuf)
+	if code != 1 {
+		t.Fatalf("código = %d, esperado 1; stderr = %s", code, errBuf.String())
+	}
+	if !strings.Contains(out.String(), "FAIL R-018") {
+		t.Errorf("saída deveria apontar R-018 FAIL:\n%s", out.String())
+	}
+
+	data, err := os.ReadFile(reportPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rep report.Report
+	if err := json.Unmarshal(data, &rep); err != nil {
+		t.Fatalf("JSON inválido: %v\n%s", err, data)
+	}
+	if rep.Summary.Skip != 0 {
+		t.Errorf("resumo deveria avaliar todas as regras sem SKIP: %+v", rep.Summary)
+	}
+	var found bool
+	for _, res := range rep.Results {
+		if res.ID == "R-018" {
+			found = true
+			if res.Status != "FAIL" {
+				t.Errorf("R-018 status = %q, esperado FAIL", res.Status)
+			}
+			if res.Evidence == "" {
+				t.Error("R-018 FAIL sem evidência")
+			}
+		}
+	}
+	if !found {
+		t.Error("relatório sem R-018")
+	}
+}
+
 func TestCheckFlagsAndRequest(t *testing.T) {
 	pdfData, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "mutado_r018.pdf"))
 	if err != nil {
