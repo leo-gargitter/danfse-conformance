@@ -9,6 +9,8 @@ gerado — layout, campos, fontes, cores, QR Code e valores — sem reutilizar c
 O PDF final é interpretado de forma independente (`internal/pdf`) e comparado com o XML de
 entrada e com as regras extraídas da NT (`internal/rules`).
 
+Versão atual: **v0.1.0** (NT 008 v1.02).
+
 ## Instalação
 
 A partir de uma release `v0.1.0`, baixe o arquivo correspondente ao seu sistema e
