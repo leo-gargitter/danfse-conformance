@@ -7,7 +7,7 @@ import (
 	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
-const m6LocalTypographyResources = `<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >> >> >>`
+const m6LocalTypographyResources = `<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial /FontDescriptor << /FontFile2 99 0 R >> >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif /FontDescriptor << /FontFile2 99 0 R >> >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold /FontDescriptor << /FontFile2 99 0 R >> >> >> >>`
 
 func m6LocalTypographyContent(parts ...string) string {
 	return strings.Join(parts, "\n")

@@ -465,12 +465,13 @@ func (in *pageInterpreter) decodeAndAdvance(state *graphicsState, chunk []byte) 
 
 func (in *pageInterpreter) addTextRun(state *graphicsState, text string, x, y float64) {
 	in.page.TextRuns = append(in.page.TextRuns, TextRun{
-		Text:  text,
-		Font:  in.fontName(state.fontName),
-		Size:  in.effectiveFontSize(state),
-		Color: state.fillColor,
-		X:     x,
-		Y:     y,
+		Text:        text,
+		Font:        in.fontName(state.fontName),
+		NotEmbedded: in.fontNotEmbedded(state.fontName),
+		Size:        in.effectiveFontSize(state),
+		Color:       state.fillColor,
+		X:           x,
+		Y:           y,
 	})
 }
 
@@ -479,6 +480,13 @@ func (in *pageInterpreter) font(name string) *fontInfo {
 		return nil
 	}
 	return in.resources.fonts[name]
+}
+
+func (in *pageInterpreter) fontNotEmbedded(name string) bool {
+	if fi := in.font(name); fi != nil {
+		return fi.notEmbedded
+	}
+	return false
 }
 
 func (in *pageInterpreter) fontName(name string) string {

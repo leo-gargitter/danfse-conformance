@@ -67,11 +67,11 @@ func matchesStyle(t pdf.TextRun, want textStyle) bool {
 	}
 	switch want.font {
 	case "arial":
-		if !isArialFont(t.Font) {
+		if !isArialFont(t.Font) || t.NotEmbedded {
 			return false
 		}
 	case "mssans":
-		if !isMicrosoftSansFont(t.Font) {
+		if !isMicrosoftSansFont(t.Font) || t.NotEmbedded {
 			return false
 		}
 	}

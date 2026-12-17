@@ -30,12 +30,13 @@ func (b MediaBox) Height() float64 { return b.Y1 - b.Y0 }
 
 // TextRun é um trecho de texto desenhado em uma página.
 type TextRun struct {
-	Text  string
-	Font  string
-	Size  float64
-	Color Color
-	X     float64
-	Y     float64
+	Text        string
+	Font        string
+	NotEmbedded bool // declarada Arial/MSSansSerif sem FontFile (só renomeada)
+	Size        float64
+	Color       Color
+	X           float64
+	Y           float64
 }
 
 // Line é um segmento de linha traçado em uma página.

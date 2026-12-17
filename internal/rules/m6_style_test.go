@@ -12,10 +12,10 @@ func TestR014RejectsItalicContent(t *testing.T) {
 	resources := strings.Join([]string{
 		"<<",
 		"/Font <<",
-		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>",
-		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >>",
-		"/F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Italic >>",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Italic /FontDescriptor << /FontFile2 99 0 R >> >>",
 		">>",
 		">>",
 	}, " ")

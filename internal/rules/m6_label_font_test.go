@@ -12,7 +12,7 @@ func TestR013RejectsLabelWithoutArial(t *testing.T) {
 	resources := strings.Join([]string{
 		"<<",
 		"/Font <<",
-		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /FontDescriptor << /FontFile2 99 0 R >> >>",
 		">>",
 		">>",
 	}, " ")

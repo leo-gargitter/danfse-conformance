@@ -834,6 +834,11 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	raw := docRawText(doc)
 	alnumUpper := normalizeAlnum(strings.ToUpper(raw))
 	var problems []string
+	// NT 2.1.13: o documento imprime o conteúdo informado pelo contribuinte, não
+	// nomes internos de campos do leiaute (ex.: vCalcAjusteBCISSQN, tpAjusteBC).
+	if internos := nomesInternosDeCamposImpressos(doc); len(internos) > 0 {
+		problems = append(problems, "nomes internos de campos do leiaute impressos no documento: "+strings.Join(internos, ", "))
+	}
 
 	idTags := []string{"CNPJ", "CPF", "nNFSe", "nDPS", "nDFSe", "serie"}
 	expectedIDs := map[string]bool{}
@@ -989,4 +994,27 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 		return fail(strings.Join(problems, "; "))
 	}
 	return pass("valores impressos conferem com o XML")
+}
+
+// nomesInternosDeCamposImpressos procura, no texto impresso, camelCase de campos
+// do leiaute da NFS-e que não podem aparecer no DANFSe (NT 2.1.13).
+func nomesInternosDeCamposImpressos(doc *pdf.Document) []string {
+	if doc == nil {
+		return nil
+	}
+	var sb strings.Builder
+	for _, pg := range doc.Pages {
+		for _, t := range pg.TextRuns {
+			sb.WriteString(t.Text)
+		}
+	}
+	texto := strings.ToUpper(strings.NewReplacer(" ", "", "\n", "", "\t", "").Replace(sb.String()))
+	proibidos := []string{"VCALCAJUSTEBCISSQN", "VCALCAJUSTEBCIBSCBS", "VAJUSTEAPLIC", "TPAJUSTEBC", "VTOTDOC"}
+	var achados []string
+	for _, tok := range proibidos {
+		if strings.Contains(texto, tok) {
+			achados = append(achados, tok)
+		}
+	}
+	return achados
 }

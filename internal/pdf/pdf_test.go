@@ -108,8 +108,8 @@ endcmap
 		{num: 3, body: "<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>"},
 		{num: 4, body: "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Rotate 90 /Contents [9 0 R 10 0 R] >>"},
 		{num: 5, body: "/Filter /FlateDecode", stream: flate(t, content1)},
-		{num: 6, body: "<< /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT /FirstChar 32 /LastChar 126 /Widths [500] >>"},
-		{num: 7, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Custom /FirstChar 0 /Widths [500 500] /ToUnicode 11 0 R >>"},
+		{num: 6, body: "<< /Type /Font /Subtype /Type1 /BaseFont /ABCDEF+Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> /FirstChar 32 /LastChar 126 /Widths [500] >>"},
+		{num: 7, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Custom /FontDescriptor << /FontFile2 99 0 R >> /FirstChar 0 /Widths [500 500] /ToUnicode 11 0 R >>"},
 		{num: 8, body: "/Type /XObject /Subtype /Image /Width 10 /Height 10 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode", stream: imageData},
 		{num: 9, body: "", stream: content2a},
 		{num: 10, body: "", stream: content2b},
@@ -214,7 +214,7 @@ func TestParseObjectStream(t *testing.T) {
 	objects := []testObject{
 		{num: 10, body: "/Type /ObjStm /N 3 /First " + itoa(len(header)) + " /Filter /FlateDecode", stream: flate(t, streamBody)},
 		{num: 5, body: "", stream: []byte("BT /F1 12 Tf 15 25 Td (Oi) Tj ET")},
-		{num: 7, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"},
+		{num: 7, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /FontDescriptor << /FontFile2 99 0 R >> >>"},
 	}
 	doc, err := Parse(buildTestPDF(t, objects))
 	if err != nil {
@@ -305,7 +305,7 @@ func TestParseMultipleContentStreamsAndTjHex(t *testing.T) {
 		{num: 1, body: "<< /Type /Catalog /Pages 2 0 R >>"},
 		{num: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 100 100] /Resources << /Font << /F1 4 0 R >> >> >>"},
 		{num: 3, body: "<< /Type /Page /Parent 2 0 R /Contents [5 0 R 6 0 R] >>"},
-		{num: 4, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Arial >>"},
+		{num: 4, body: "<< /Type /Font /Subtype /Type1 /BaseFont /Arial /FontDescriptor << /FontFile2 99 0 R >> >>"},
 		{num: 5, body: "", stream: []byte("BT /F1 10 Tf 1 2 Td <4869> Tj")},
 		{num: 6, body: "", stream: []byte(" ( there) Tj ET")},
 	}
@@ -330,7 +330,7 @@ func TestParseEscapedNames(t *testing.T) {
 		{num: 1, body: "<< /Type /Catalog /Pages 2 0 R >>"},
 		{num: 2, body: "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 100 100] /Resources << /Font << /F1 4 0 R >> >> >>"},
 		{num: 3, body: "<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>"},
-		{num: 4, body: "<< /Type /Font /Subtype /Type1 /BaseFont /A#20B >>"},
+		{num: 4, body: "<< /Type /Font /Subtype /Type1 /BaseFont /A#20B /FontDescriptor << /FontFile2 99 0 R >> >>"},
 		{num: 5, body: "", stream: []byte("BT /F1 8 Tf 0 0 Td (x) Tj ET")},
 	}
 	doc, err := Parse(buildTestPDF(t, objects))
