@@ -850,8 +850,8 @@ func checkP12(doc *pdf.Document, _ []byte) Outcome {
 			if !isAllUpperTitle(t.Text) {
 				problems = append(problems, fmt.Sprintf("título %q não está em caixa alta", text))
 			}
-			if !isArialFont(t.Font) {
-				problems = append(problems, fmt.Sprintf("título %q com fonte %q, esperado Arial", text, t.Font))
+			if !isArialFont(t.Font) || t.NotEmbedded {
+				problems = append(problems, fmt.Sprintf("título %q com fonte %q, esperado Arial embutido", text, t.Font))
 			}
 			if !isBoldFont(t.Font) {
 				problems = append(problems, fmt.Sprintf("título %q com fonte %q sem negrito", text, t.Font))

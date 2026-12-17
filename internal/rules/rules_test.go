@@ -70,10 +70,10 @@ func defaultTestResources() string {
 	return strings.Join([]string{
 		"<<",
 		"/Font <<",
-		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>",
-		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >>",
-		"/F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >>",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F4 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold /FontDescriptor << /FontFile2 99 0 R >> >>",
 		">>",
 		">>",
 	}, " ")
@@ -350,9 +350,9 @@ func TestR014IgnoresQRComplementAndAcceptsMSSansSerif(t *testing.T) {
 	msSansRes := strings.Join([]string{
 		"<<",
 		"/Font <<",
-		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>",
-		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MS#20Sans#20Serif >>",
+		"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/F3 << /Type /Font /Subtype /Type1 /BaseFont /MS#20Sans#20Serif /FontDescriptor << /FontFile2 99 0 R >> >>",
 		">>",
 		">>",
 	}, " ")

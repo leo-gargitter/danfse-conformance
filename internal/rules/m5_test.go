@@ -26,7 +26,7 @@ func testXML(tpAmb string) []byte {
 }
 
 func fontResource(baseFont string) string {
-	return fmt.Sprintf("<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /%s >> >> >>", baseFont)
+	return fmt.Sprintf("<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /%s /FontDescriptor << /FontFile2 99 0 R >> >> >> >>", baseFont)
 }
 
 func TestR006HeaderTextStyle(t *testing.T) {

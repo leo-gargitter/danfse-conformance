@@ -35,7 +35,7 @@ func TestR014RejectsObliqueContent(t *testing.T) {
 	obliqueRes := strings.Join([]string{
 		"<<",
 		"/Font <<",
-		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Oblique >>",
+		"/F2 << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Oblique /FontDescriptor << /FontFile2 99 0 R >> >>",
 		">>",
 		">>",
 	}, " ")

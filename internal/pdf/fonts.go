@@ -9,6 +9,7 @@ import (
 
 type fontInfo struct {
 	baseFont     string
+	notEmbedded  bool
 	type0        bool
 	codeLen      int
 	toUnicode    map[uint32]string
@@ -29,6 +30,7 @@ func (s *store) buildFont(fontDict value) *fontInfo {
 	if fi.baseFont == "" {
 		fi.baseFont = s.name(d["Name"])
 	}
+	fi.notEmbedded = !s.fontEmbedded(d)
 	fi.type0 = s.name(d["Subtype"]) == "Type0"
 	fi.codeLen = 1
 	if fi.type0 {
@@ -84,6 +86,38 @@ func (s *store) buildFont(fontDict value) *fontInfo {
 		fi.defaultWidth = 0.5
 	}
 	return fi
+}
+
+// fontEmbedded informa se o dicionário da fonte traz um programa de fonte
+// embutido (FontFile/FontFile2/FontFile3) — direto ou via DescendantFonts.
+func (s *store) fontEmbedded(dd map[string]value) bool {
+	if dd == nil {
+		return false
+	}
+	hasFile := func(desc value) bool {
+		dm := s.dictOf(desc)
+		if dm == nil {
+			return false
+		}
+		for _, k := range []string{"FontFile", "FontFile2", "FontFile3"} {
+			if _, ok := dm[k]; ok {
+				return true
+			}
+		}
+		return false
+	}
+	if hasFile(dd["FontDescriptor"]) {
+		return true
+	}
+	if df, ok := dd["DescendantFonts"]; ok {
+		arr := s.array(df)
+		if len(arr) > 0 {
+			if cd := s.dictOf(arr[0]); cd != nil {
+				return hasFile(cd["FontDescriptor"])
+			}
+		}
+	}
+	return false
 }
 
 func (s *store) parseCIDWidths(fi *fontInfo, v value) {

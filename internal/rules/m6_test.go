@@ -7,7 +7,7 @@ import (
 	"github.com/leo-gargitter/danfse-conformidade/internal/report"
 )
 
-const m6BaseResources = `<< /Font << /FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >> /FL << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >> /FLR << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >> /FC << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif >> /FCB << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold >> /FCW << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >> >> >>`
+const m6BaseResources = `<< /Font << /FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >> /FL << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >> /FLR << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >> /FC << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif /FontDescriptor << /FontFile2 99 0 R >> >> /FCB << /Type /Font /Subtype /Type1 /BaseFont /MicrosoftSansSerif-Bold /FontDescriptor << /FontFile2 99 0 R >> >> /FCW << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >> >> >>`
 
 func m6ValidContent() string {
 	return strings.Join([]string{
@@ -50,8 +50,8 @@ func TestR012BlockTitles(t *testing.T) {
 	assertStatus(t, wrongSize, report.StatusFail)
 
 	notBoldRes := strings.Replace(m6BaseResources,
-		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/FT << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>", 1)
+		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/FT << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >>", 1)
 	res := evalM6Res(t, "R-012", m6ValidContent(), notBoldRes)
 	assertStatus(t, res, report.StatusFail)
 	if !strings.Contains(res.Evidence, "negrito") {
@@ -59,8 +59,8 @@ func TestR012BlockTitles(t *testing.T) {
 	}
 
 	notArialRes := strings.Replace(m6BaseResources,
-		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>", 1)
+		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/FT << /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /FontDescriptor << /FontFile2 99 0 R >> >>", 1)
 	res = evalM6Res(t, "R-012", m6ValidContent(), notArialRes)
 	assertStatus(t, res, report.StatusFail)
 	if !strings.Contains(res.Evidence, "Arial") {
@@ -90,8 +90,8 @@ func TestR013FieldLabels(t *testing.T) {
 	assertStatus(t, wrongSize, report.StatusFail)
 
 	notBoldRes := strings.Replace(m6BaseResources,
-		"/FL << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT >>",
-		"/FL << /Type /Font /Subtype /Type1 /BaseFont /ArialMT >>", 1)
+		"/FL << /Type /Font /Subtype /Type1 /BaseFont /Arial-BoldMT /FontDescriptor << /FontFile2 99 0 R >> >>",
+		"/FL << /Type /Font /Subtype /Type1 /BaseFont /ArialMT /FontDescriptor << /FontFile2 99 0 R >> >>", 1)
 	res := evalM6Res(t, "R-013", m6ValidContent(), notBoldRes)
 	assertStatus(t, res, report.StatusFail)
 	if !strings.Contains(res.Evidence, "negrito") {
