@@ -303,6 +303,12 @@ func isAllUpperTitle(s string) bool {
 
 func isBlockTitle(norm string) bool {
 	norm = trimLabelName(norm)
+	// Conteúdo em caixa alta que apenas contém uma palavra de título (ex. um
+	// endereço "RUA DO INTERMEDIARIO, 300, BELA VISTA") não é título de bloco.
+	// Títulos de bloco da NT não têm dígitos, vírgula nem pontuação de frase.
+	if strings.ContainsAny(norm, "0123456789,;.") || len([]rune(norm)) > 48 {
+		return false
+	}
 	switch norm {
 	case "SIMPLES NACIONAL", "DADOS DO SIMPLES NACIONAL",
 		"DADOS DO VALOR TOTAL DA NFS-E", "VALOR TOTAL DA NFS-E",
