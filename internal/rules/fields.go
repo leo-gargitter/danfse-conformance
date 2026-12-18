@@ -179,6 +179,18 @@ func docRawText(doc *pdf.Document) string {
 	return strings.Join(parts, "\n")
 }
 
+func printedDoc(doc *pdf.Document) *pdf.Document {
+	if doc == nil {
+		return nil
+	}
+	out := &pdf.Document{Pages: make([]pdf.Page, len(doc.Pages))}
+	for i, p := range doc.Pages {
+		out.Pages[i] = p
+		out.Pages[i].TextRuns = printedTextRuns(p)
+	}
+	return out
+}
+
 func docNormalizedText(doc *pdf.Document) string {
 	return normalizeText(docRawText(doc))
 }
@@ -387,10 +399,6 @@ func checkSimplesNacionalFields(doc *pdf.Document, text string) []string {
 	return missing
 }
 
-func checkP15(doc *pdf.Document, xmlData []byte) Outcome {
-	return checkP15Version(doc, xmlData, DefaultVersion)
-}
-
 func checkP15For(v Version) CheckFunc {
 	return func(doc *pdf.Document, xmlData []byte) Outcome {
 		return checkP15Version(doc, xmlData, v)
@@ -523,10 +531,6 @@ func blockContextText(p pdf.Page, titleRuns []pdf.TextRun) string {
 		}
 	}
 	return strings.Join(parts, " ")
-}
-
-func checkP16(doc *pdf.Document, xmlData []byte) Outcome {
-	return checkP16Version(doc, xmlData, DefaultVersion)
 }
 
 func checkP16For(v Version) CheckFunc {
@@ -812,10 +816,6 @@ func formatDateBR(iso string) (string, bool) {
 	return fmt.Sprintf("%02d/%02d/%04d", d, m, y), true
 }
 
-func checkP17(doc *pdf.Document, xmlData []byte) Outcome {
-	return checkP17Version(doc, xmlData, DefaultVersion)
-}
-
 func checkP17For(v Version) CheckFunc {
 	return func(doc *pdf.Document, xmlData []byte) Outcome {
 		return checkP17Version(doc, xmlData, v)
@@ -831,12 +831,13 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 		return fail(err.Error())
 	}
 	leaves := root.leaves()
-	raw := docRawText(doc)
+	visibleDoc := printedDoc(doc)
+	raw := docRawText(visibleDoc)
 	alnumUpper := normalizeAlnum(strings.ToUpper(raw))
 	var problems []string
 	// NT 2.1.13: o documento imprime o conteúdo informado pelo contribuinte, não
 	// nomes internos de campos do leiaute (ex.: vCalcAjusteBCISSQN, tpAjusteBC).
-	if internos := nomesInternosDeCamposImpressos(doc); len(internos) > 0 {
+	if internos := nomesInternosDeCamposImpressos(visibleDoc); len(internos) > 0 {
 		problems = append(problems, "nomes internos de campos do leiaute impressos no documento: "+strings.Join(internos, ", "))
 	}
 
@@ -988,12 +989,12 @@ func checkP17Version(doc *pdf.Document, xmlData []byte, v Version) Outcome {
 	}
 
 	if m14Check {
-		problems = append(problems, m14P17Problems(doc, root)...)
+		problems = append(problems, m14P17Problems(visibleDoc, root)...)
 	}
 	if len(problems) > 0 {
-		return fail(strings.Join(problems, "; "))
+		return fail(withHiddenTextNote(strings.Join(problems, "; "), doc))
 	}
-	return pass("valores impressos conferem com o XML")
+	return pass(withHiddenTextNote("valores impressos conferem com o XML", doc))
 }
 
 // nomesInternosDeCamposImpressos procura, no texto impresso, camelCase de campos
@@ -1004,7 +1005,7 @@ func nomesInternosDeCamposImpressos(doc *pdf.Document) []string {
 	}
 	var sb strings.Builder
 	for _, pg := range doc.Pages {
-		for _, t := range pg.TextRuns {
+		for _, t := range printedTextRuns(pg) {
 			sb.WriteString(t.Text)
 		}
 	}

@@ -119,7 +119,9 @@ JURÍDICA" em negrito, 9 pt, na cor vermelha.
 
 ### R-011 — Chave de acesso (NT 2.1.1/2.4.5)
 
-A chave de acesso deve ser impressa em bloco único com 50 dígitos.
+A chave de acesso deve ser impressa em bloco único com 50 dígitos. Texto branco
+(RGB ≥ 0,99 em todos os canais) e texto fora da MediaBox não contam como
+conteúdo impresso; quando presentes, são ignorados e reportados na evidência.
 
 ### R-012 — Títulos de bloco (NT 2.4)
 
@@ -170,7 +172,9 @@ Violações são reportadas como aviso.
 ### R-017 — Conferência com o XML (NT 2.1)
 
 Os valores impressos (CNPJ/CPF, número, datas e valores) devem conferir com o
-XML da NFS-e, sem dados inventados. Na NT 1.03, também são conferidos os
+XML da NFS-e, sem dados inventados. Texto branco (RGB ≥ 0,99 em todos os
+canais) e texto fora da MediaBox não contam como conteúdo impresso; quando
+presentes, são ignorados e reportados na evidência. Na NT 1.03, também são conferidos os
 valores e alíquotas do Simples Nacional (`vReceitaBrutaSN`, `pIBSSN`,
 `vIBSSN`, `pCBSSN`, `vCBSSN`) e as descrições correspondentes às tags
 `regApIBSCBSSN` (2.1.3) e `cAtvSN` (2.1.7) quando presentes no XML; o perfil

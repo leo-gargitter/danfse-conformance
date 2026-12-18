@@ -21,6 +21,20 @@ jobs:
       - run: go vet ./...
         env:
           CGO_ENABLED: "0"
+      - name: staticcheck 2026.2.2 (v0.8.2)
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          "$(go env GOPATH)/bin/staticcheck" ./...
+        env:
+          CGO_ENABLED: "0"
       - run: go test -count=1 ./...
+        env:
+          CGO_ENABLED: "0"
+      - name: Cobertura mínima de 75%
+        run: |
+          go test -count=1 -coverprofile=coverage.out ./...
+          total="$(go tool cover -func=coverage.out | awk '/^total:/ {gsub(/%/, "", $3); print $3}')"
+          echo "Cobertura total: ${total}%"
+          awk -v total="$total" 'BEGIN { if (total + 0 < 75) { printf "Cobertura total %.1f%% abaixo do mínimo de 75%%\n", total; exit 1 } }'
         env:
           CGO_ENABLED: "0"

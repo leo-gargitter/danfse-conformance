@@ -256,10 +256,6 @@ func checkP06For(v Version) CheckFunc {
 	}
 }
 
-func checkP06(doc *pdf.Document, xmlData []byte) Outcome {
-	return checkP06For(DefaultVersion)(doc, xmlData)
-}
-
 func qrExpectedOrigin(p pdf.Page) (x, yTop float64) {
 	return p.MediaBox.X0 + qrPosXCm*ptPerCm, p.MediaBox.Y1 - qrPosYCm*ptPerCm
 }
@@ -673,7 +669,7 @@ func findURLSpans(s string) [][2]int {
 // mesma linha) preservando o restante do texto, como a chave impressa que
 // eventualmente divida o run com a URL.
 func sanitizePrintedRuns(p pdf.Page) []pdf.TextRun {
-	runs := p.TextRuns
+	runs := printedTextRuns(p)
 	out := append([]pdf.TextRun(nil), runs...)
 	used := make([]bool, len(runs))
 	for i := range runs {
@@ -749,29 +745,36 @@ func checkP11(doc *pdf.Document, xmlData []byte) Outcome {
 	p := doc.Pages[0]
 	keyPage := p
 	keyPage.TextRuns = sanitizePrintedRuns(p)
+	note := hiddenTextNote(doc)
+	withNote := func(evidence string) string {
+		if note == "" {
+			return evidence
+		}
+		return evidence + "; " + note
+	}
 	for _, r := range keyPage.TextRuns {
 		if ok, _ := hasDigitBlock(r.Text, expected); ok {
-			return pass("chave de acesso impressa em bloco único de 50 dígitos")
+			return pass(withNote("chave de acesso impressa em bloco único de 50 dígitos"))
 		}
 	}
 	wrong := ""
 	for _, c := range buildTextClusters(keyPage) {
 		if ok, found := hasDigitBlock(c.text, expected); ok {
-			return pass("chave de acesso impressa em bloco único de 50 dígitos")
+			return pass(withNote("chave de acesso impressa em bloco único de 50 dígitos"))
 		} else if wrong == "" && found != "" {
 			wrong = found
 		}
 		if ok, found := hasDigitBlock(removeWhitespace(c.text), expected); ok {
-			return pass("chave de acesso impressa em bloco único de 50 dígitos")
+			return pass(withNote("chave de acesso impressa em bloco único de 50 dígitos"))
 		} else if wrong == "" && found != "" {
 			wrong = found
 		}
 	}
 	if wrong != "" {
-		return fail(fmt.Sprintf("chave de acesso impressa diverge da chave do XML: encontrado %s", wrong))
+		return fail(withNote(fmt.Sprintf("chave de acesso impressa diverge da chave do XML: encontrado %s", wrong)))
 	}
 	if expected != "" {
-		return fail(fmt.Sprintf("chave de acesso %s não impressa em bloco único de 50 dígitos", expected))
+		return fail(withNote(fmt.Sprintf("chave de acesso %s não impressa em bloco único de 50 dígitos", expected)))
 	}
-	return fail("chave de acesso com 50 dígitos não encontrada na página")
+	return fail(withNote("chave de acesso com 50 dígitos não encontrada na página"))
 }
