@@ -270,6 +270,67 @@ func glyphBox(t pdf.TextRun) (x0, y0, x1, y1 float64) {
 	return
 }
 
+func isWhiteTextColor(c pdf.Color) bool {
+	const whiteThreshold = 0.99
+	return c.R >= whiteThreshold && c.G >= whiteThreshold && c.B >= whiteThreshold
+}
+
+func runInMediaBox(p pdf.Page, t pdf.TextRun) bool {
+	x0, y0, x1, y1 := glyphBox(t)
+	return x1 > p.MediaBox.X0 && x0 < p.MediaBox.X1 &&
+		y1 > p.MediaBox.Y0 && y0 < p.MediaBox.Y1
+}
+
+func isPrintedTextRun(p pdf.Page, t pdf.TextRun) bool {
+	return !isWhiteTextColor(t.Color) && runInMediaBox(p, t)
+}
+
+func printedTextRuns(p pdf.Page) []pdf.TextRun {
+	runs := make([]pdf.TextRun, 0, len(p.TextRuns))
+	for _, t := range p.TextRuns {
+		if isPrintedTextRun(p, t) {
+			runs = append(runs, t)
+		}
+	}
+	return runs
+}
+
+func hiddenTextNote(doc *pdf.Document) string {
+	if doc == nil {
+		return ""
+	}
+	white, outside := 0, 0
+	for _, p := range doc.Pages {
+		for _, t := range p.TextRuns {
+			if isWhiteTextColor(t.Color) {
+				white++
+			}
+			if !runInMediaBox(p, t) {
+				outside++
+			}
+		}
+	}
+	var parts []string
+	if white > 0 {
+		parts = append(parts, fmt.Sprintf("%d texto(s) branco(s) ignorado(s)", white))
+	}
+	if outside > 0 {
+		parts = append(parts, fmt.Sprintf("%d texto(s) fora da MediaBox ignorado(s)", outside))
+	}
+	return strings.Join(parts, "; ")
+}
+
+func withHiddenTextNote(evidence string, doc *pdf.Document) string {
+	note := hiddenTextNote(doc)
+	if note == "" {
+		return evidence
+	}
+	if evidence == "" {
+		return note
+	}
+	return evidence + "; " + note
+}
+
 func rectBehind(r pdf.Rect, t pdf.TextRun) bool {
 	tx0, ty0, _, ty1 := glyphBox(t)
 	const tol = 1.0

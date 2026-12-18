@@ -798,9 +798,3 @@ func checkP18For(v Version) CheckFunc {
 		return checkP18(doc, xmlData)
 	}
 }
-
-func checkP10For(v Version) CheckFunc {
-	return func(doc *pdf.Document, xmlData []byte) Outcome {
-		return checkP10(doc, xmlData)
-	}
-}

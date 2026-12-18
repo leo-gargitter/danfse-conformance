@@ -272,17 +272,6 @@ func (s *store) dictOf(v value) map[string]value {
 	return nil
 }
 
-func (s *store) stringOf(v value) string {
-	v = s.deref(v)
-	if v.kind == kindName {
-		return v.name
-	}
-	if v.kind == kindString {
-		return string(v.str)
-	}
-	return ""
-}
-
 func parseMediaBox(v value) (MediaBox, bool) {
 	if v.kind != kindArray || len(v.arr) != 4 {
 		return MediaBox{}, false
@@ -472,12 +461,4 @@ func (s *store) readPages() ([]Page, error) {
 		pages = append(pages, page)
 	}
 	return pages, nil
-}
-
-func normalizeRotation(r int) int {
-	r %= 360
-	if r < 0 {
-		r += 360
-	}
-	return r
 }
